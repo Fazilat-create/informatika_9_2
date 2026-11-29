@@ -31,6 +31,7 @@ h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(30px,6vw,48px);line-heig
 .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:16px;border-radius:14px;padding:10px 16px;min-height:44px}
 .btn.l{background:#1d2346;color:#fff}
 .btn.h{background:#f58a27;color:#fff}
+.btn.p{background:#fff;color:#1d2346;border:2px solid #f1d6b6}
 .btn.wait{background:#fff;color:#a08a74;border:2px dashed #ecd2b4;cursor:default}
 .topic.soon{background:#fdf7ee;border-style:dashed;border-color:#ecd2b4}
 .topic.soon .n{background:#ecd2b4;color:#8a6a4a}
@@ -58,6 +59,8 @@ h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(30px,6vw,48px);line-heig
    status: "now" — текущая тема, "done" — пройдена, "soon" — скоро.
    theory   — файл презентации урока в этой же папке (пустая строка = кнопки нет).
    practice — ссылка на практику (пустая строка = «ссылку пришлёт учитель»).
+   cheat    — файл шпаргалки (пустая строка = кнопки нет).
+   trainer  — ссылка на тренажёр (пустая строка = кнопки нет).
    oge      — номер задания ОГЭ, если тема с ним связана. */
 const SECTIONS=[
   {title:"Моделирование и формализация",note:"глава 1",topics:[
@@ -68,11 +71,16 @@ const SECTIONS=[
      practice:""},
     {title:"Табличные модели",
      desc:"Таблицы «объект – свойство» и «объект – объект», переход от графа к таблице и обратно. Кратчайший путь по таблице расстояний.",
-     oge:"4",status:"now",
+     oge:"4",status:"done",
      theory:"tablichnye-modeli.html",
+     cheat:"shpora-zadanie-4.html",
      practice:""},
     {title:"База данных как модель предметной области",
-     desc:"",status:"soon",theory:"",practice:""},
+     desc:"Запись, поле, ключ, виды баз данных. Файлы и папки — иерархическая модель. Поиск файлов по маске (* и ?) в Проводнике. Практика: задание 4 (свой граф) и задание 12.",
+     oge:"12",status:"now",
+     theory:"baza-dannyh-9.html",
+     trainer:"baza-dannyh-9.html#trenazher",
+     practice:"praktika-9-zadanie-4-12.html"},
     {title:"Системы управления базами данных",
      desc:"",status:"soon",theory:"",practice:""}
   ]}
@@ -83,6 +91,8 @@ let k=0;
 document.getElementById("root").innerHTML=SECTIONS.map(s=>`<h2 class="sec">${esc(s.title)}${s.note?`<small>${esc(s.note)}</small>`:""}</h2><div class="list">`+
   s.topics.map(t=>{k++;const soon=t.status==="soon";
     const b=[t.theory&&`<a class="btn l" href="${esc(t.theory)}">📽️ Теория</a>`,
+             t.cheat&&`<a class="btn p" href="${esc(t.cheat)}">📄 Шпаргалка</a>`,
+             t.trainer&&`<a class="btn p" href="${esc(t.trainer)}">🔍 Тренажёр</a>`,
              t.practice?`<a class="btn h" href="${esc(t.practice)}" target="_blank" rel="noopener">💻 Практика</a>`:
                (t.status==="now"?`<span class="btn wait">💻 Практика — ссылку пришлёт учитель</span>`:"")].filter(Boolean).join("");
     const badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge soon">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':"";
