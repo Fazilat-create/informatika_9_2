@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>База данных — модель предметной области · 9 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&family=Caveat:wght@500;700&family=Amiri&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;color:#1d2346}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ============ ПРЕЗЕНТАЦИЯ ============ */
+body.deckmode{background:#2b2116;overflow:hidden}
+body.trmode #viewport{display:none}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:#fbf3e6;overflow:hidden;display:none;border-radius:6px}
+.slide.active{display:block}
+.slide::before{content:"";position:absolute;width:520px;height:420px;border-radius:50%;background:#f9e4c8;left:-260px;top:-230px}
+.slide::after{content:"";position:absolute;width:480px;height:360px;border-radius:50%;background:#f9e4c8;right:-240px;bottom:-230px}
+.inner{position:absolute;inset:0;padding:74px 64px 66px 64px;z-index:2}
+.stagetag{position:absolute;top:22px;left:64px;z-index:3;background:#f58a27;color:#fff;font-size:17px;padding:6px 16px 7px;border-radius:16px 16px 16px 4px}
+.stagetag b{font-weight:800}
+#deck h1{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:54px;line-height:1.06}
+#deck h2{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:38px;line-height:1.1;margin-bottom:14px}
+#deck h3{font-size:23px;font-weight:800;color:#e8741a;margin-bottom:8px}
+#deck p,#deck li{font-size:24px;line-height:1.36}
+#deck .lead{font-size:24px;margin-bottom:12px}
+.muted{color:#6b5a4a}
+.orange{color:#e8741a}.blue{color:#3c6fa8}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+#deck .card{background:#fffaf3;border:2px solid #f6c597;border-radius:24px;padding:18px 22px;position:relative}
+#deck .card.soft{background:#fce3c6;border-color:#fce3c6}
+#deck .card.blue{background:#e6f0fa;border-color:#bcd4ee}
+#deck .card.green{background:#eaf4e1;border-color:#c5dfb0}
+.rule{background:#fff3c4;border:3px solid #f2c94c;border-radius:22px;padding:12px 22px;font-size:23px;line-height:1.35}
+.rule b{color:#b8650f}
+.num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:20px;margin-right:12px;flex:none}
+.list{list-style:none}
+.list li{display:flex;align-items:center;margin:8px 0}
+.step{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:40px;border-radius:12px;padding:0 10px;cursor:pointer;vertical-align:middle}
+.ans:not(.shown){background:#fff;border:2px dashed #f5b27a}
+.ans:not(.shown)>*{visibility:hidden}
+.ans.shown{color:#2f7d32;background:#eaf6e3;border:2px solid #b9dca6;font-weight:700}
+.bubble{position:absolute;z-index:4;background:#fffdf7;border:3px solid #c08a2b;border-radius:22px;padding:14px 20px;font-size:23px;line-height:1.33;box-shadow:0 4px 0 rgba(192,138,43,.18)}
+.timer{display:inline-flex;align-items:center;gap:10px;background:#1d2346;color:#fff;border-radius:18px;padding:8px 18px;font-size:28px;font-weight:800;cursor:pointer;user-select:none;font-variant-numeric:tabular-nums}
+.timer::before{content:"▶";font-size:17px;color:#f9b26f}
+.timer.run::before{content:"❚❚"}
+.timer.done{background:#c94a3a}
+.btn-o{border:none;border-radius:14px;padding:9px 18px;font-size:19px;font-weight:800;background:#f58a27;color:#fff;font-family:inherit;white-space:nowrap}
+.btn-o.ghost{background:#fff;color:#8a6a4a;border:2px solid #f1d6b6}
+.btn-o.on{background:#1d2346}
+table.st{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;font-size:19px;background:#fffaf3;border:2px solid #f6d3b2}
+table.st th{background:#f9c393;color:#4a2e14;padding:6px 12px;text-align:left;font-weight:800;font-size:17px}
+table.st td{padding:5px 12px;border-top:1.5px solid #f6d3b2}
+table.st td.hl,table.st th.hl{background:#fff1a8}
+table.st tr.hl td{background:#d9ecff}
+table.st .key{background:#ffd9b0!important}
+#bar{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:20;display:flex;align-items:center;gap:6px;padding:0 14px;background:rgba(255,250,243,.94);border-top:1px solid #f1d6b6}
+#bar .st{flex:1;height:28px;border-radius:14px;background:#f6e2c9;font-size:12.5px;display:flex;align-items:center;justify-content:center;color:#8a6a4a;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 6px}
+#bar .st.done{background:#f9c393;color:#5a3a1a}
+#bar .st.cur{background:#f58a27;color:#fff;font-weight:800}
+#bar .nb{min-width:36px;height:30px;border-radius:10px;border:none;background:#1d2346;color:#fff;font-size:16px;padding:0 8px}
+#bar .cnt{font-size:13px;color:#8a6a4a;width:46px;text-align:center}
+#notes{position:absolute;left:14px;right:14px;bottom:54px;z-index:21;background:#1d2346;color:#fff;border-radius:16px;padding:14px 20px;font-size:18px;line-height:1.4;display:none}
+#notes b{color:#f9b26f}
+#notes.on{display:block}
+
+/* тетрадка */
+.notebook{position:absolute;left:64px;top:120px;width:700px;height:520px;background:#fffef6;border-radius:8px;box-shadow:0 8px 24px rgba(80,50,20,.18);
+  background-image:repeating-linear-gradient(#fffef6 0 33px,#c9dcf0 33px 34px);padding:14px 26px 0 70px;z-index:2;transform:rotate(-1.2deg);overflow:hidden}
+.notebook::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:2px;background:#f2a3a3}
+.notebook p{font-family:"Caveat",cursive!important;font-size:27px!important;line-height:34px!important;color:#2b3a8a;white-space:nowrap}
+.notebook p:nth-child(3n){padding-left:40px;color:#3b2a7a}
+.notebook p:nth-child(4n){transform:rotate(-1.5deg)}
+.notebook .x{text-decoration:line-through;color:#888}
+
+/* карточки */
+.where{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.wc{background:#fffaf3;border:2px solid #f6c597;border-radius:22px;padding:14px 18px;min-height:128px;text-align:left;font-family:inherit;transition:background .25s}
+.wc .e{font-size:36px;line-height:1}
+.wc b{display:block;font-size:22px;margin-top:6px}
+.wc span{display:block;font-size:18px;color:#6b5a4a;margin-top:4px;opacity:0;transition:opacity .3s}
+.wc.open{background:#eaf4e1;border-color:#c5dfb0}
+.wc.open span{opacity:1}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.fc{background:#fff;border:2.5px solid #f1d6b6;border-radius:18px;padding:12px;min-height:118px;font-family:inherit;font-size:19px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.fc .e{font-size:30px}
+.fc.yes{background:#eaf6e3;border-color:#7cc36a}
+.fc.no{background:#fbe5df;border-color:#e59a88;color:#8a4a3a}
+.fc.yes::after{content:"✓ храним";font-size:15px;color:#2f7d32;font-weight:800}
+.fc.no::after{content:"✗ не нужно";font-size:15px;color:#b23c2c;font-weight:800}
+.query{display:flex;align-items:center;gap:18px;background:#fff;border:3px solid #f6c597;border-radius:24px;padding:12px 22px;margin-bottom:12px}
+.query .e{font-size:38px}
+.query code{font-family:ui-monospace,Consolas,monospace;font-size:19px;background:#1d2346;color:#ffd38a;border-radius:10px;padding:4px 10px;margin-left:auto;white-space:nowrap}
+
+/* живая база */
+.ldb{--fs:17px;font-size:var(--fs)}
+.ldb .tw{overflow:auto;border-radius:14px;border:2px solid #f6d3b2;background:#fffaf3;max-height:var(--mh,none)}
+.ldb table{border-collapse:collapse;width:100%}
+.ldb th{background:#f9c393;color:#4a2e14;text-align:left;padding:5px 10px;font-weight:800;position:sticky;top:0;z-index:1;white-space:nowrap}
+.ldb tr.flt th{background:#fce3c6;padding:4px 6px;top:calc(var(--fs) * 1.5 + 10px)}
+.ldb select{width:100%;min-width:64px;border:2px solid #f1d6b6;border-radius:9px;padding:2px 4px;background:#fff;font-size:calc(var(--fs) - 2px);font-weight:700}
+.ldb select.act{border-color:#f58a27;background:#fff1a8}
+.ldb td{padding:4px 10px;border-top:1.5px solid #f6d3b2;white-space:nowrap}
+.ldb td.n{text-align:right;font-weight:800}
+.ldb .foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:700}
+.ldb .foot b{font-size:calc(var(--fs) + 5px);color:#e8741a}
+.ldb .foot .clr{margin-left:auto;border:2px solid #f1d6b6;background:#fff;border-radius:10px;padding:4px 12px;font-weight:800;color:#8a6a4a}
+.ldb .foot .clr:disabled{opacity:.4;cursor:default}
+
+/* графы (из урока «Табличные модели») */
+svg.gr{display:block;width:100%;height:auto;overflow:visible}
+.gr .ed{stroke:#bfa98f;stroke-width:4;fill:none;transition:stroke .25s,stroke-width .25s}
+.gr .ed.best{stroke:#3f8a3a;stroke-width:8}
+.gr .w{font-family:"Nunito",sans-serif;font-weight:800;font-size:26px;fill:#1d2346;paint-order:stroke;stroke:#fffaf3;stroke-width:8px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
+.gr .w.best{fill:#2f7d32}
+.gr .nd circle{fill:#fff;stroke:#f58a27;stroke-width:3.5}
+.gr .nd text{font-family:"Nunito",sans-serif;font-weight:800;font-size:27px;fill:#1d2346;text-anchor:middle;dominant-baseline:central}
+.gcard{background:#fffaf3;border:2px solid #f6c597;border-radius:24px;padding:12px 16px}
+table.mt{border-collapse:separate;border-spacing:0;background:#fffaf3;border:2px solid #f6d3b2;border-radius:14px;overflow:hidden}
+.mt th{background:#f9c393;color:#4a2e14;font-weight:800;font-size:22px;width:58px;height:50px;text-align:center}
+.mt th.cn{background:#fce3c6}
+.mt td{width:58px;height:50px;text-align:center;font-size:23px;font-weight:700;border-top:1.5px solid #f6d3b2;border-left:1.5px solid #f6d3b2}
+.mt td.dg{background:repeating-linear-gradient(45deg,#f3e3cf 0 6px,#fbf0e2 6px 12px)}
+
+/* дерево папок */
+.tree{list-style:none;font-size:20px;line-height:1.5}
+.tree ul{list-style:none;margin-left:14px;padding-left:18px;border-left:2px dashed #e0b98c}
+.tree li{position:relative;white-space:nowrap}
+.tree .f{color:#6b5a4a;font-size:18px}
+.tree .hl{background:#fff1a8;border-radius:8px;padding:0 6px;font-weight:800}
+.path{font-family:ui-monospace,Consolas,monospace;background:#1d2346;color:#ffd38a;border-radius:12px;padding:8px 14px;font-size:19px;word-break:break-all}
+.path b{color:#8fd18a}
+.path i{color:#9fb0d8;font-style:normal}
+
+/* маски */
+.mask{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mask input{font-family:ui-monospace,Consolas,monospace;font-size:24px;font-weight:700;border:3px solid #f6c597;border-radius:14px;padding:6px 14px;width:240px;background:#fff}
+.mask input:focus{outline:none;border-color:#f58a27}
+.mask .pr{border:2px solid #f1d6b6;background:#fff;border-radius:12px;padding:5px 12px;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:18px}
+.mask .pr.on{background:#1d2346;border-color:#1d2346;color:#fff}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fl span{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:6px 10px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:16.5px;font-weight:600;transition:all .25s;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl span.ok{background:#eaf6e3;border-color:#7cc36a;color:#2f7d32}
+.fl span.no{opacity:.35}
+.mcount{font-weight:800;font-size:21px;margin-top:10px}
+.mcount b{color:#e8741a;font-size:26px}
+.sym{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #f1d6b6;border-radius:16px;padding:10px 14px}
+.sym code{font-family:ui-monospace,Consolas,monospace;font-size:40px;font-weight:800;color:#e8741a;min-width:40px;text-align:center;flex:none}
+.sym{padding:8px 12px!important;gap:8px!important}
+.oge{background:#fff;border:2px solid #d9dee4;border-radius:16px;padding:16px 20px;box-shadow:0 4px 0 rgba(29,35,70,.06)}
+.oge .lbl{display:inline-block;background:#1d2346;color:#fff;font-weight:800;font-size:16px;border-radius:8px;padding:2px 10px;margin-bottom:8px}
+
+.mg{cursor:pointer;padding:8px 10px;transition:background .25s,border-color .25s;text-align:center}
+.mg .gn{display:block;text-align:left;font-size:24px;color:#e8741a;line-height:1}
+.mg.good{border-color:#7cc36a!important;background:#f4fbef!important}
+.mg.bad{border-color:#e59a88!important;background:#fff5f2!important}
+.vd{margin-top:4px}
+.mg.bad .ans.shown,#sE .ans.shown{color:#b23c2c;background:#fde0db;border-color:#e59a88}
+#deck .vd .ans{font-size:16px;line-height:1.25;padding:4px 8px;white-space:normal}
+.gr .ed.bad{stroke:#c94a3a;stroke-width:7}
+.gr .w.bad{fill:#c94a3a}
+.gr .w,.gr .nd{pointer-events:none}
+.gr .ed.okf{stroke:#3f8a3a;stroke-width:7}
+.gr .hit{stroke:transparent;stroke-width:26;fill:none;cursor:pointer}
+.sbox{display:flex;align-items:center;gap:10px;background:#1f1f1f;border:3px solid #3a3a3a;border-radius:14px;padding:8px 14px;color:#ddd;font-size:22px}
+.sbox input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:24px}
+code.mk{font-family:ui-monospace,Consolas,monospace;font-weight:800;background:#fff3c4;border-radius:6px;padding:0 6px}
+.guess .gq{margin-top:8px}
+#deck .guess .gh{font-size:17px;color:#6b5a4a;margin:8px 0 0;line-height:1.3}
+.guess .fl span{cursor:pointer;user-select:none}
+.guess .fl span.pick{border-color:#3c6fa8;background:#e6f0fa;color:#1d2346;box-shadow:inset 0 0 0 1px #3c6fa8}
+.guess .fl span.hit{border-color:#7cc36a;background:#eaf6e3;color:#2f7d32}
+.guess .fl span.wrong{border-color:#e59a88;background:#fde0db;color:#a33}
+.guess .fl span.miss{border:2px dashed #e0a43a;background:#fff3c4;color:#8a5a00}
+.guess .fl span.rest{opacity:.4}
+.gbar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.gbar .btn-o{font-size:18px;padding:7px 16px}
+.gres{font-weight:800;font-size:18px}
+.choice{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.choice button{background:#fff;border:3px solid #f1d6b6;border-radius:16px;padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:22px;font-weight:800;color:#1d2346}
+.choice button.ok{border-color:#7cc36a;background:#eaf6e3;color:#2f7d32}
+.choice button.no{border-color:#e59a88;background:#fde0db;color:#a33}
+#deck .chwhy{font-size:20px;margin-top:10px;min-height:28px;font-weight:700}
+/* ============ ПРОВОДНИК ============ */
+.ex{background:#fff;border:1px solid #c4c9d1;border-radius:10px;box-shadow:0 10px 30px rgba(40,30,20,.18);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:14px;color:#1b1b1b;display:flex;flex-direction:column;overflow:hidden;position:relative;height:100%}
+.ex button{font-family:inherit}
+.ex-title{display:flex;align-items:center;height:32px;padding-left:12px;background:#eef1f5;font-size:12.5px;gap:8px;flex:none}
+.ex-title .wc2{margin-left:auto;display:flex;color:#555}
+.ex-title .wc2 span{width:42px;text-align:center;line-height:32px;font-size:13px}
+.ex-bar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#f7f8fa;border-bottom:1px solid #e3e5e8;flex:none}
+.ex-bar .nv{width:30px;height:30px;border:none;background:transparent;border-radius:6px;font-size:16px;color:#333}
+.ex-bar .nv:hover:not(:disabled){background:#e6e8eb}
+.ex-bar .nv:disabled{color:#c2c2c2;cursor:default}
+.ex-addr{flex:1;min-width:0;display:flex;align-items:center;gap:1px;height:30px;border:1px solid #d3d6da;border-radius:6px;padding:0 6px;background:#fff;overflow:hidden;white-space:nowrap}
+.ex-addr button{border:none;background:none;padding:2px 5px;border-radius:4px;font-size:13.5px;color:#1b1b1b}
+.ex-addr button:hover{background:#e5f1fb}
+.ex-addr i{color:#8a8a8a;font-style:normal;font-size:12px}
+.ex-search{width:230px;flex:none;display:flex;align-items:center;height:30px;border:1px solid #d3d6da;border-radius:6px;background:#fff;padding:0 6px;gap:4px;margin-left:4px}
+.ex-search input{border:none;outline:none;flex:1;min-width:0;font-size:13.5px;background:transparent}
+.ex-search:focus-within{border-color:#0067c0;box-shadow:inset 0 -2px 0 #0067c0}
+.ex-search .x{border:none;background:none;color:#666;font-size:12px;padding:2px 4px;border-radius:4px;visibility:hidden}
+.ex-search .x.on{visibility:visible}
+.ex-tools{display:flex;gap:2px;padding:3px 8px;border-bottom:1px solid #e3e5e8;background:#fff;flex:none;align-items:center}
+.ex-tools button{border:none;background:none;padding:4px 10px;border-radius:5px;font-size:13px;color:#1b1b1b}
+.ex-tools button:hover:not(:disabled){background:#eef0f2}
+.ex-tools button:disabled{opacity:.4;cursor:default}
+.ex-tools .tip{margin-left:auto;font-size:12px;color:#888}
+.ex-body{flex:1;display:flex;min-height:0}
+.ex-tree{width:180px;flex:none;border-right:1px solid #eceef0;overflow:auto;padding:6px 0;font-size:13px;background:#fbfbfc}
+.ex-tree div{padding:3px 8px;white-space:nowrap;cursor:pointer;border-radius:4px;margin:0 4px}
+.ex-tree div:hover{background:#eaf3fc}
+.ex-tree div.on{background:#cce4f7}
+.ex-main{flex:1;overflow:auto;outline:none;min-width:0}
+.ex-cap{padding:5px 12px;font-size:12.5px;color:#555;background:#fbfcfd;border-bottom:1px solid #eef0f2}
+.ex table{width:100%;border-collapse:collapse}
+.ex th{position:sticky;top:0;background:#fff;text-align:left;font-weight:400;color:#555;font-size:12.5px;padding:5px 10px;border-bottom:1px solid #e3e5e8;cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+.ex th:hover{background:#f2f4f6}
+.ex th.r,.ex td.r{text-align:right}
+.ex td{padding:3px 10px;white-space:nowrap;cursor:default;user-select:none}
+.ex td.mut{color:#666}
+.ex tr.it:hover td{background:#e8f3fe}
+.ex tr.sel td{background:#cce8ff}
+.ex .empty{padding:20px;text-align:center;color:#777}
+.ex-status{height:26px;flex:none;display:flex;gap:20px;align-items:center;padding:0 12px;font-size:12.5px;color:#444;border-top:1px solid #eceef0;background:#fafbfc;white-space:nowrap;overflow:hidden}
+.ex-modal{position:absolute;inset:0;background:rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;z-index:5}
+.ex-modal.on{display:flex}
+.ex-dlg{background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.3);width:340px;max-width:92%;font-size:13.5px;overflow:hidden}
+.ex-dlg .h{background:#eef1f5;padding:8px 12px;display:flex;align-items:center;font-size:12.5px}
+.ex-dlg .h button{margin-left:auto;border:none;background:none;font-size:13px;padding:2px 8px;border-radius:4px}
+.ex-dlg .h button:hover{background:#e81123;color:#fff}
+.ex-dlg .b{padding:12px 16px}
+.ex-dlg .nm{display:flex;gap:10px;align-items:center;font-size:15px;padding-bottom:10px;border-bottom:1px solid #eee;margin-bottom:8px;word-break:break-all}
+.ex-dlg .nm span{font-size:28px}
+.ex-dlg table td{padding:4px 0;vertical-align:top;white-space:normal;cursor:auto;user-select:text;word-break:break-all}
+.ex-dlg table td:first-child{color:#666;width:105px}
+.ex-dlg .f{padding:8px 16px 12px;text-align:right}
+.ex-dlg .f button{border:1px solid #c9ccd1;background:#fdfdfd;border-radius:5px;padding:4px 22px;font-size:13px}
+
+/* вопросы */
+.qz .qt{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.qz .qt button{border:2px solid #f1d6b6;background:#fff;border-radius:12px;padding:4px 12px;font-weight:800;color:#8a6a4a;font-size:17px}
+.qz .qt button.on{background:#1d2346;border-color:#1d2346;color:#fff}
+.qz .qt button.ok{border-color:#7cc36a;background:#eaf6e3;color:#2f7d32}
+.qz .qt button.ok.on{background:#2f7d32;color:#fff}
+.qz .lvl{display:inline-block;font-size:14px;font-weight:800;border-radius:999px;padding:2px 10px;background:#e6f0fa;color:#2f5f9e;margin-bottom:6px}
+.qz .qq{font-weight:700;line-height:1.35}
+.qz .ar2{display:flex;gap:8px;margin-top:10px}
+.qz input{flex:1;min-width:0;border:2px solid #f1d6b6;border-radius:12px;padding:6px 10px;background:#fff;font-weight:800}
+.qz input:focus{outline:none;border-color:#f58a27}
+.qz .go{border:none;border-radius:12px;padding:6px 14px;font-weight:800;background:#f58a27;color:#fff}
+.qz .fb{margin-top:6px;font-weight:800;min-height:1.3em}
+.qz .fb.ok{color:#2f7d32}.qz .fb.no{color:#b23c2c}
+.qz .more button{border:none;background:none;color:#2f5f9e;font-weight:800;text-decoration:underline;padding:2px 0;margin-right:12px}
+.qz .hint{margin-top:6px;background:#fff3c4;border-radius:12px;padding:7px 10px;display:none;line-height:1.35}
+.qz .hint.on{display:block}
+.qz .qi{border:2px solid #ECE4DA;border-radius:16px;padding:14px;margin-top:10px;background:#fff}
+.qz .qi.ok{border-color:#7cc36a;background:#F4FCF9}
+.qz .qi.no{border-color:#e59a88;background:#FFF8F5}
+
+/* ============ ТРЕНАЖЁР (страница для учеников) ============ */
+#tr{display:none;background:#FBF7F2;min-height:100%;color:#2B2440;font-size:16px;line-height:1.5}
+body.trmode{background:#FBF7F2;overflow:auto}
+body.trmode #tr{display:block}
+#tr .wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+#tr header{position:sticky;top:0;z-index:20;background:#FBF7F2;border-bottom:1px solid #ECE4DA}
+#tr header .wrap{display:flex;align-items:center;gap:10px;min-height:54px}
+#tr .tl{font-weight:800;color:#e8741a}
+#tr .tolesson{margin-left:auto;font-size:14px;color:#5D5672;text-decoration:underline;background:none;border:none}
+#tr main{padding:18px 0 50px}
+#tr h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(24px,5vw,36px);line-height:1.15}
+#tr .lead{color:#5D5672;margin-top:6px}
+#tr .card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(60,40,120,.08);padding:16px;margin-top:14px}
+#tr .masks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+#tr .masks div{background:#FFF4D1;border-radius:12px;padding:8px 12px}
+#tr .masks code{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:#c4560c;font-size:18px}
+#tr .exwrap{height:520px;margin-top:14px}
+#tr .qz{font-size:16px}
+@media (max-width:760px){
+  .ex-tree{display:none}
+  .ex .cdate,.ex .ctype{display:none}
+  .ex-search{width:44%}
+  .ex-tools .tip{display:none}
+  #tr .exwrap{height:470px}
+}
+</style>
+</head>
+<body class="deckmode">
+
+<div id="viewport"><div id="deck">
+
+<!-- 1. ОРГМОМЕНТ -->
+<section class="slide" data-stage="1" data-note="Приветствие, дуа перед уроком. Проверяем готовность к уроку.">
+<div class="stagetag"><b>Этап 1</b> · Оргмомент · 1 мин</div>
+<div class="inner">
+  <div style="margin-top:56px;width:600px">
+    <p class="muted" style="font-size:24px">Информатика · 9 класс</p>
+    <h1 style="margin-top:8px">База данных —<br>модель<br>предметной области</h1>
+    <p class="muted" style="margin-top:22px;font-size:22px">🗄️ Как хранить данные, чтобы найти нужное за секунды, — и как искать файлы на компьютере (задание 12 ОГЭ)</p>
+  </div>
+</div>
+<div style="position:absolute;right:70px;top:120px;width:500px;background:#ffd23f;border-radius:60px;padding:30px 34px;text-align:center;box-shadow:0 0 0 14px #ffe07a;z-index:2">
+  <p style="font-size:26px">Ассаляму аляйкум, ребята!</p>
+  <p style="font-size:40px;margin:6px 0;font-family:'Amiri','Noto Naskh Arabic','DejaVu Sans',serif" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  <p style="font-size:26px">«Рабби зидни ‘ильман»</p>
+  <p style="font-size:22px;margin-top:6px">Смысл: «Господи! Приумножь мои знания!»<br><span style="font-size:19px">(смысл 114 аята суры «Та-Ха»)</span></p>
+</div>
+</section>
+
+<!-- 2. СОПОСТАВЬ -->
+<section class="slide" id="sM" data-stage="2" data-note="Повторение. Сверяем каждый граф с таблицей по всем клеткам. Класс голосует, какой граф верный, потом нажимаем на граф (или →) — открывается вердикт. Верный — ②. В ① перепутаны длины A–B и A–C, в ③ потеряна дорога B–C.">
+<div class="stagetag"><b>Этап 2</b> · Повторение · 5 мин</div>
+<div class="inner">
+  <h2>Какой граф соответствует таблице?</h2>
+  <div class="row" style="align-items:flex-start;gap:18px">
+    <div style="width:250px;flex:none"><div id="tM"></div>
+      <p class="muted" style="font-size:18px;margin-top:12px;line-height:1.35">Сверьте <b>каждую</b> дорогу и её длину. Нажмите на граф, чтобы проверить.</p></div>
+    <div class="col" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="gcard mg" data-g="0"><b class="gn">①</b><svg></svg><p class="vd"><span class="ans"><span>✗ Перепутаны длины A–B и A–C</span></span></p></div>
+      <div class="gcard mg" data-g="1"><b class="gn">②</b><svg></svg><p class="vd"><span class="ans"><span>✓ Все дороги и длины совпадают</span></span></p></div>
+      <div class="gcard mg" data-g="2"><b class="gn">③</b><svg></svg><p class="vd"><span class="ans"><span>✗ Нет дороги B–C, а в таблице она есть (1)</span></span></p></div>
+    </div>
+  </div>
+  <div class="rule step" style="margin-top:16px;font-size:21px">Проверяем по таблице <b>каждую клетку</b>: есть ли дорога и совпадает ли её длина. Пустая клетка — дороги нет.</div>
+</div>
+</section>
+
+<!-- 3. НАЙДИ ОШИБКУ -->
+<section class="slide" id="sE" data-stage="2" data-note="Граф нарисовали по таблице с двумя ошибками. Ученики у доски нажимают на дорогу, которая кажется неверной: ошибка загорается красным, верная дорога — зелёным на секунду. Ошибки: C–D (в таблице 2, на графе 4) и лишняя дорога B–E (в таблице клетка пустая). Стрелка → открывает ошибки по одной.">
+<div class="stagetag"><b>Этап 2</b> · Повторение · 5 мин</div>
+<div class="inner">
+  <h2>Найдите ошибки на графе</h2>
+  <p class="muted" style="font-size:21px;margin:-6px 0 12px">Граф нарисовали по таблице, но допустили <b>2 ошибки</b>. Нажмите на неверную дорогу.</p>
+  <div class="row" style="align-items:flex-start;gap:18px">
+    <div style="width:380px;flex:none;display:grid;gap:12px">
+      <div id="tE"></div>
+      <p style="font-size:20px"><span class="ans" data-e="C-D"><span>1) C–D: в таблице 2, а на графе 4</span></span></p>
+      <p style="font-size:20px"><span class="ans" data-e="B-E"><span>2) B–E: такой дороги в таблице нет</span></span></p>
+    </div>
+    <div class="gcard col"><svg id="gE" style="height:400px"></svg></div>
+  </div>
+</div>
+</section>
+
+<!-- 4. КРАТЧАЙШИЙ ПУТЬ -->
+<section class="slide" id="sW" data-stage="2" data-note="Та же таблица (уже без ошибок). Сначала ответ по таблице в тетрадях, потом открываем граф (→) и ответ (→). Прямые пути A–C–E и A–B–D–E по 12, а A–B–C–D–E = 9.">
+<div class="stagetag"><b>Этап 2</b> · Повторение · 5 мин</div>
+<div class="inner">
+  <h2>Задание 4 ОГЭ: кратчайший путь</h2>
+  <p style="font-size:22px;margin:-4px 0 14px">По этой таблице найдите длину кратчайшего пути из <b>A</b> в <b>E</b>.</p>
+  <div class="row" style="align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:16px;width:400px;flex:none">
+      <div id="tW"></div>
+      <p style="font-size:24px">Ответ: <span class="ans" data-x="a"><span>9 км: A–B–C–D–E</span></span></p>
+    </div>
+    <div class="gcard col step" data-x="g"><svg id="gW" style="height:330px"></svg></div>
+  </div>
+  <div class="rule step" style="margin-top:14px;font-size:21px">Таблица хранит <b>связи между объектами</b>. А если объектов тысячи — магазины, товары, покупки? Нужна <b>база данных</b>.</div>
+</div>
+</section>
+
+<!-- 4. МОТИВАЦИЯ: тетрадка -->
+<section class="slide" data-stage="3" data-note="Проблемная ситуация. Запускаем таймер на 30 секунд — пусть ищут в тетрадке. Запись 21 зачёркнута, исправлена на 12; ещё 10 — в другом месте. Правильный ответ 22 — пока не говорим, переходим к таблице.">
+<div class="stagetag"><b>Этап 3</b> · Мотивация · 3 мин</div>
+<div class="notebook">
+  <p>1.11 Мира — молоко пришло 40 уп.</p>
+  <p>кефир тоже на Мира, 30</p>
+  <p>Лесная: молоко +25</p>
+  <p>Победы кефир 20 привезли</p>
+  <p>2.11 продали молоко 18 (Мира)</p>
+  <p>кеф. прод. <span class="x">21</span> 12 — Мира</p>
+  <p>хлеб на Лесную 50 шт</p>
+  <p>Победы — кефир ушло 9</p>
+  <p>3.11 Лесная молоко продали 15</p>
+  <p>молоко Победы пришло 35, продали 21</p>
+  <p>Лесная хлеб — продали 32</p>
+  <p>4.11 сыр на Победы 15 уп., батон Мира 20</p>
+  <p>опять кефир, Мира, минус 10. Победы −6</p>
+  <p>не забыть: позвонить поставщику!!</p>
+</div>
+<div class="bubble" style="right:60px;top:100px;width:420px">Я хозяин трёх магазинов. Всё записываю в тетрадку. 📒<br><br><b>Сколько упаковок кефира продали в магазине на ул. Мира?</b></div>
+<div style="position:absolute;right:60px;top:380px;width:420px;z-index:3;text-align:center">
+  <p class="muted" style="font-size:20px;margin-bottom:10px">У вас 30 секунд!</p>
+  <span class="timer" data-sec="30"></span>
+</div>
+<div class="step" style="position:absolute;right:60px;top:500px;width:420px;z-index:3">
+  <div class="card soft" style="text-align:center"><p style="font-size:23px"><b>Трудно?</b> А в настоящем магазине таких записей — тысячи каждый день.</p></div>
+</div>
+</section>
+
+<!-- 5. МОТИВАЦИЯ: таблица без фильтров -->
+<section class="slide" id="sT" data-stage="3" data-note="Те же записи, но в таблице — пока без фильтров. Просим найти ответ ещё раз: глазами, по столбцам. Стрелка → подсвечивает нужные строки, потом ответ 22. Вопрос: почему в таблице искать легче, чем в тетрадке?">
+<div class="stagetag"><b>Этап 3</b> · Мотивация · 3 мин</div>
+<div class="inner">
+  <h2>А если записать то же самое в таблицу?</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:720px;flex:none"><div id="tPlain"></div></div>
+    <div class="col" style="display:grid;gap:12px">
+      <div class="card blue" style="padding:14px 18px"><p style="font-size:21px">Найдите ещё раз: сколько упаковок <b>кефира</b> продали на <b>ул. Мира</b>?</p></div>
+      <div class="card step" data-x="rows" style="padding:14px 18px"><p style="font-size:20px">Смотрим три столбца: <b>Магазин</b> — ул. Мира, <b>Товар</b> — Кефир, <b>Операция</b> — Продажа.</p></div>
+      <div class="card green step" style="padding:14px 18px"><p style="font-size:21px">12 + 10 = <b>22</b> упаковки. Уже легче!</p></div>
+      <div class="card soft step" style="padding:14px 18px"><p style="font-size:20px"><b>Почему?</b> У всех строк <b>одинаковое строение</b>, у каждого столбца — <b>свой смысл</b>.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 6. ТЕМА -->
+<section class="slide" data-stage="4" data-note="Тема на доску. План вывешиваем — в конце урока проверяем. Задание 12 сегодня только знакомимся, подробно вернёмся позже.">
+<div class="stagetag"><b>Этап 4</b> · Тема и цель · 1 мин</div>
+<div class="inner">
+  <p class="muted" style="font-size:22px">Тема урока</p>
+  <h1 style="font-size:46px;margin:6px 0 24px">База данных — модель предметной области</h1>
+  <div class="row">
+    <div class="col card">
+      <h3>План урока</h3>
+      <ul class="list">
+        <li><span class="num">1</span>Что такое база данных</li>
+        <li><span class="num">2</span>Какие бывают базы данных</li>
+        <li><span class="num">3</span>Реляционная база: запись, поле, ключ</li>
+        <li><span class="num">4</span>Поиск: в базе и в папках компьютера</li>
+        <li><span class="num">5</span>Задание 12 ОГЭ: маски</li>
+      </ul>
+    </div>
+    <div class="card soft" style="width:420px;flex:none">
+      <h3>К концу урока вы сможете</h3>
+      <p style="font-size:22px">отличить запись от поля, найти ключ — и посчитать файлы в папке с помощью <b>маски</b>, как в задании 12 ОГЭ.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 7. ГДЕ ВСТРЕЧАЕМ -->
+<section class="slide" data-stage="5" data-note="Пункт плана 1. Спрашиваем: что хранит каждое приложение? Нажимаем на карточку после ответов класса. Затем определение — в тетрадь.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>Вы пользуетесь базами данных каждый день</h2>
+  <p class="muted" style="font-size:21px;margin-top:-8px">Что хранит каждое приложение? Нажмите на карточку, чтобы проверить.</p>
+  <div class="where">
+    <button class="wc" type="button"><div class="e">📓</div><b>Электронный дневник</b><span>ученики, предметы, оценки, домашние задания</span></button>
+    <button class="wc" type="button"><div class="e">🛒</div><b>Маркетплейс</b><span>товары, цены, покупатели, заказы</span></button>
+    <button class="wc" type="button"><div class="e">📱</div><b>Контакты в телефоне</b><span>имя, номер, почта, день рождения</span></button>
+    <button class="wc" type="button"><div class="e">📚</div><b>Школьная библиотека</b><span>книги, авторы, читатели, кто что взял</span></button>
+    <button class="wc" type="button"><div class="e">🚆</div><b>Билеты на поезд</b><span>поезда, вагоны, места, пассажиры</span></button>
+    <button class="wc" type="button"><div class="e">💊</div><b>Аптека</b><span>лекарства, цены, остатки на складе</span></button>
+  </div>
+  <div class="rule step" style="margin-top:14px"><b>База данных</b> — набор данных о какой-то части реального мира, который хранится в компьютере и устроен так, чтобы в нём было <b>удобно искать</b>.</div>
+</div>
+</section>
+
+<!-- 8. МОДЕЛЬ -->
+<section class="slide" data-stage="5" data-note="Класс голосует по каждой карточке: нужно ли хранить это в базе магазина? После голосования нажимаем. Главная мысль: что попадёт в модель, зависит от цели.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>Что магазину нужно хранить в базе?</h2>
+  <p class="muted" style="font-size:21px;margin:-8px 0 14px">Голосуем по каждой карточке, потом нажимаем — проверяем.</p>
+  <div class="facts">
+    <button class="fc" data-y="1"><span class="e">🏷️</span>Название товара</button>
+    <button class="fc" data-y="0"><span class="e">👕</span>Цвет формы продавца</button>
+    <button class="fc" data-y="1"><span class="e">💰</span>Цена</button>
+    <button class="fc" data-y="0"><span class="e">🎵</span>Какая музыка играет в зале</button>
+    <button class="fc" data-y="1"><span class="e">📦</span>Сколько упаковок продано</button>
+    <button class="fc" data-y="1"><span class="e">📍</span>Адрес магазина</button>
+    <button class="fc" data-y="0"><span class="e">🌦️</span>Погода в день продажи</button>
+    <button class="fc" data-y="1"><span class="e">🔢</span>Код (артикул) товара</button>
+    <button class="fc" data-y="0"><span class="e">❤️</span>Любимый товар директора</button>
+    <button class="fc" data-y="1"><span class="e">📅</span>Дата продажи</button>
+  </div>
+  <div class="rule step" style="margin-top:16px"><b>Предметная область</b> — часть реального мира, которую описывает база (магазин, школа, больница).<br>База данных — это <b>модель</b> предметной области: в ней только то, что <b>важно для задачи</b>.</div>
+</div>
+</section>
+
+<!-- 11. ВИДЫ БД -->
+<section class="slide" data-stage="5" data-note="Пункт плана 2. Открываем колонки по одной. Главное — узнавать по картинке. Иерархическую запоминаем особо: к папкам на компьютере вернёмся в задании 12. Дальше подробно — реляционная.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>Какие бывают базы данных</h2>
+  <div class="row" style="gap:18px">
+    <div class="col card step" style="padding:14px 18px">
+      <h3>🌳 Иерархическая</h3>
+      <svg viewBox="0 0 300 130" width="100%" height="120" aria-hidden="true">
+        <g stroke="#c08a2b" stroke-width="2.5"><line x1="150" y1="28" x2="80" y2="68"/><line x1="150" y1="28" x2="220" y2="68"/><line x1="80" y1="80" x2="45" y2="110"/><line x1="80" y1="80" x2="115" y2="110"/><line x1="220" y1="80" x2="185" y2="110"/><line x1="220" y1="80" x2="255" y2="110"/></g>
+        <g font-family="Nunito,Arial" font-weight="800" font-size="14" text-anchor="middle">
+          <rect x="110" y="8" width="80" height="26" rx="9" fill="#f58a27"/><text x="150" y="26" fill="#fff">Школа</text>
+          <rect x="50" y="62" width="60" height="24" rx="9" fill="#f9c393"/><text x="80" y="79" fill="#4a2e14">9 А</text>
+          <rect x="190" y="62" width="60" height="24" rx="9" fill="#f9c393"/><text x="220" y="79" fill="#4a2e14">9 Б</text>
+          <g fill="#fffaf3" stroke="#f6c597" stroke-width="2"><rect x="20" y="104" width="50" height="22" rx="8"/><rect x="90" y="104" width="50" height="22" rx="8"/><rect x="160" y="104" width="50" height="22" rx="8"/><rect x="230" y="104" width="50" height="22" rx="8"/></g>
+          <g font-size="12" fill="#6b5a4a" font-weight="700"><text x="45" y="120">Амина</text><text x="115" y="120">Лейла</text><text x="185" y="120">Тимур</text><text x="255" y="120">Артур</text></g>
+        </g>
+      </svg>
+      <p style="font-size:19px;margin-top:6px">Как <b>дерево</b>: у каждого элемента один «старший».</p>
+    </div>
+    <div class="col card step" style="padding:14px 18px">
+      <h3>🕸️ Сетевая</h3>
+      <svg viewBox="0 0 300 130" width="100%" height="120" aria-hidden="true">
+        <g stroke="#3c6fa8" stroke-width="2.5"><line x1="60" y1="30" x2="150" y2="65"/><line x1="60" y1="30" x2="60" y2="105"/><line x1="150" y1="65" x2="240" y2="30"/><line x1="150" y1="65" x2="240" y2="105"/><line x1="60" y1="105" x2="150" y2="65"/><line x1="240" y1="30" x2="240" y2="105"/><line x1="60" y1="105" x2="240" y2="105"/><line x1="60" y1="30" x2="240" y2="30"/></g>
+        <g fill="#e6f0fa" stroke="#3c6fa8" stroke-width="2.5"><circle cx="60" cy="30" r="17"/><circle cx="240" cy="30" r="17"/><circle cx="150" cy="65" r="19"/><circle cx="60" cy="105" r="17"/><circle cx="240" cy="105" r="17"/></g>
+        <g font-size="18" text-anchor="middle" dominant-baseline="central"><text x="60" y="31">🙂</text><text x="240" y="31">😎</text><text x="150" y="66">🤓</text><text x="60" y="106">😊</text><text x="240" y="106">🙃</text></g>
+      </svg>
+      <p style="font-size:19px;margin-top:6px">Как <b>паутина</b>: каждый связан с кем угодно.</p>
+    </div>
+    <div class="col card step" style="padding:14px 18px;border-color:#7cc36a;background:#f4fbef">
+      <h3 style="color:#2f7d32">📋 Реляционная</h3>
+      <svg viewBox="0 0 300 130" width="100%" height="120" aria-hidden="true">
+        <g font-family="Nunito,Arial" font-size="12" font-weight="700">
+          <rect x="10" y="14" width="120" height="96" rx="10" fill="#fffaf3" stroke="#f6c597" stroke-width="2"/><rect x="10" y="14" width="120" height="22" rx="10" fill="#f9c393"/>
+          <text x="20" y="30" fill="#4a2e14" font-weight="800">Магазины</text>
+          <g fill="#4a2e14"><text x="20" y="54">М1  Центр.</text><text x="20" y="76">М2  Октябр.</text><text x="20" y="98">М3  Центр.</text></g>
+          <rect x="170" y="14" width="120" height="96" rx="10" fill="#fffaf3" stroke="#f6c597" stroke-width="2"/><rect x="170" y="14" width="120" height="22" rx="10" fill="#f9c393"/>
+          <text x="180" y="30" fill="#4a2e14" font-weight="800">Продажи</text>
+          <g fill="#4a2e14"><text x="180" y="54">М1  Кефир</text><text x="180" y="76">М3  Молоко</text><text x="180" y="98">М1  Сыр</text></g>
+        </g>
+        <path d="M66 50 C 120 50, 130 50, 176 50" stroke="#2f7d32" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+        <path d="M66 94 C 120 94, 130 74, 176 72" stroke="#2f7d32" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+      </svg>
+      <p style="font-size:19px;margin-top:6px">Набор <b>связанных таблиц</b>. Самый распространённый вид.</p>
+    </div>
+  </div>
+  <div class="card soft step" style="margin-top:14px;padding:12px 20px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px">
+      <p style="font-size:20px">📁 Папки на компьютере — <span class="ans"><span>иерархическая</span></span></p>
+      <p style="font-size:20px">🚇 Схема метро — <span class="ans"><span>сетевая</span></span></p>
+      <p style="font-size:20px">📓 Электронный дневник — <span class="ans"><span>реляционная</span></span></p>
+    </div>
+  </div>
+  <div class="rule step" style="margin-top:12px;font-size:21px">Самые распространённые — <b>реляционные</b> базы (от англ. <i>relation</i> — «связь»). Дальше разберём, как они устроены.</div>
+</div>
+</section>
+
+<!-- 9. СТРУКТУРА -->
+<section class="slide" data-stage="5" data-note="Пункт плана 3. Реляционная база — это таблицы. Нажимаем кнопки — подсвечивается поле, запись, ключ. Просим назвать: сколько полей (4) и записей (5). Определения — в тетрадь.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>Реляционная база: из чего состоит таблица</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:560px;flex:none">
+      <p style="font-size:20px;margin-bottom:8px" class="muted">Таблица «Товары»</p>
+      <table class="st" id="tStruct" style="font-size:21px;width:100%">
+        <thead><tr><th>Артикул</th><th>Наименование</th><th>Отдел</th><th>Цена</th></tr></thead>
+        <tbody>
+          <tr><td>А1</td><td>Молоко 2,5%</td><td>Молочный</td><td>89</td></tr>
+          <tr><td>А2</td><td>Кефир 1%</td><td>Молочный</td><td>84</td></tr>
+          <tr><td>А3</td><td>Хлеб белый</td><td>Хлебный</td><td>42</td></tr>
+          <tr><td>А4</td><td>Сыр российский</td><td>Молочный</td><td>210</td></tr>
+          <tr><td>А5</td><td>Батон нарезной</td><td>Хлебный</td><td>46</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn-o" data-hl="field">Поле</button>
+        <button class="btn-o" data-hl="rec">Запись</button>
+        <button class="btn-o" data-hl="key">Ключ</button>
+        <button class="btn-o ghost" data-hl="">Убрать</button>
+      </div>
+    </div>
+    <div class="col" style="display:grid;gap:12px">
+      <div class="card" style="padding:14px 18px;background:#d9ecff;border-color:#a9cdf0"><p style="font-size:21px"><b>Запись</b> (строка) — всё об <b>одном объекте</b>: об одном товаре.</p></div>
+      <div class="card step" style="padding:14px 18px;background:#fff7c4;border-color:#f2d65c"><p style="font-size:21px"><b>Поле</b> (столбец) — одно <b>свойство</b> всех объектов: например, цена.</p></div>
+      <div class="card step" style="padding:14px 18px;background:#ffe9d2;border-color:#f6c597"><p style="font-size:21px"><b>Ключ</b> — поле, значения которого <b>не повторяются</b>. Здесь это артикул.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 10. КЛЮЧ -->
+<section class="slide" data-stage="5" data-note="Проблема: два одинаковых покупателя. Кому начислить бонусы? Следующий шаг — появляется ID, проблема решена. Затем спрашиваем про фамилию, номер паспорта, артикул.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>Зачем нужен ключ</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:560px;flex:none">
+      <div class="bubble" style="position:relative;margin-bottom:22px">Начислите 500 бонусов покупателю <b>Сафину Амиру</b> из Красноярска!</div>
+      <table class="st" style="font-size:21px;width:100%">
+        <thead><tr><th class="step key">ID</th><th>Фамилия</th><th>Имя</th><th>Город</th></tr></thead>
+        <tbody>
+          <tr><td class="step key">101</td><td>Сафин</td><td>Амир</td><td>Красноярск</td></tr>
+          <tr><td class="step key">102</td><td>Гарипова</td><td>Дина</td><td>Казань</td></tr>
+          <tr><td class="step key">103</td><td>Сафин</td><td>Амир</td><td>Красноярск</td></tr>
+        </tbody>
+      </table>
+      <p class="step" style="margin-top:12px;font-size:21px">Теперь понятно: бонусы получает <b>покупатель 103</b>.</p>
+    </div>
+    <div class="col">
+      <div class="card soft" style="padding:14px 18px"><p style="font-size:21px">😕 Двух Амиров не различить: фамилия, имя и город совпадают.</p></div>
+      <div class="rule step" style="margin-top:14px;font-size:21px">По <b>ключу</b> (идентификатору) всегда находится <b>ровно одна</b> запись. Другие таблицы хранят только ключ, а не всю запись.</div>
+      <div class="card step" style="margin-top:14px;padding:14px 18px">
+        <p style="font-size:20px">Подойдёт как ключ в таблице «Ученики»?</p>
+        <p style="font-size:20px;margin-top:6px">Имя — <span class="ans"><span>нет, есть тёзки</span></span></p>
+        <p style="font-size:20px;margin-top:6px">День рождения — <span class="ans"><span>нет, может совпасть</span></span></p>
+        <p style="font-size:20px;margin-top:6px">Номер ученического билета — <span class="ans"><span>да, он у всех разный</span></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ПОИСК В БАЗЕ: ФИЛЬТРЫ -->
+<section class="slide" data-stage="5" data-note="Возвращаемся к таблице магазина — теперь с фильтрами. Ученик у доски: Магазин = ул. Мира, Товар = Кефир, Операция = Продажа. Сумма внизу считается сама: 22. Вывод: отбор строк по условию — это запрос к базе.">
+<div class="stagetag"><b>Этап 5</b> · Новое знание · 10 мин</div>
+<div class="inner">
+  <h2>А с фильтрами — ещё удобнее</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:800px;flex:none"><div class="ldb" id="ldbFlat" style="--fs:15px;--mh:470px"></div></div>
+    <div class="col" style="display:grid;gap:12px">
+      <div class="card blue" style="padding:14px 18px"><p style="font-size:20px">Та же таблица. Выбирайте значения в <b>фильтрах</b> — компьютер сам оставит нужные строки и посчитает сумму.</p></div>
+      <div class="rule step" style="font-size:20px">Отбор записей по условию — это <b>запрос</b> к базе данных.</div>
+      <div class="card green step" style="padding:14px 18px"><p style="font-size:20px">Так ищут в дневнике, на маркетплейсе, в Госуслугах — среди <b>миллионов</b> записей.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 13. ФАЙЛОВАЯ СИСТЕМА -->
+<section class="slide" data-stage="6" data-note="Пункт плана 4. Вспоминаем иерархическую модель: файлы и папки — это дерево. Вспоминаем: каталог = папка, подкаталог = папка внутри папки, полное имя = путь + имя файла. Важно для задания 12: «в подкаталогах каталога Проза» — значит во всех папках внутри Прозы, на любой глубине (Рассказы тоже!).">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Файлы и папки — иерархическая модель</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="card" style="width:470px;flex:none;padding:14px 22px">
+      <ul class="tree">
+        <li>💽 C:
+          <ul><li>📁 Документы
+            <ul><li>📁 ОГЭ-12
+              <ul>
+                <li><span class="hl">📁 Проза</span>
+                  <ul>
+                    <li>📁 Гоголь <span class="f">· nos.txt …</span></li>
+                    <li>📁 Пушкин <span class="f">· metel.htm …</span></li>
+                    <li>📁 Чехов
+                      <ul><li>📁 Рассказы <span class="f">· dama.txt</span></li></ul>
+                    </li>
+                  </ul>
+                </li>
+                <li>📁 Поэзия</li>
+                <li>📁 Наука</li>
+              </ul>
+            </li></ul>
+          </li></ul>
+        </li>
+      </ul>
+    </div>
+    <div class="col" style="display:grid;gap:12px">
+      <div class="card" style="padding:12px 18px"><p style="font-size:20px"><b>Каталог</b> — это папка. <b>Подкаталог</b> — папка внутри другой папки.</p></div>
+      <div class="card step" style="padding:12px 18px"><p style="font-size:20px;margin-bottom:6px"><b>Имя файла</b> = имя + точка + <b>расширение</b>. Расширение говорит, что внутри:</p>
+        <p style="font-size:19px"><b>.txt</b> — текст · <b>.htm</b> — веб-страница · <b>.pdf</b> — документ · <b>.jpg</b> — картинка</p></div>
+      <div class="card step" style="padding:12px 18px"><p style="font-size:20px;margin-bottom:6px"><b>Полное имя файла</b> — путь от диска до файла:</p>
+        <div class="path"><i>C:\Документы\ОГЭ-12\</i>Проза\Чехов\Рассказы\<b>dama.txt</b></div></div>
+      <div class="rule step" style="font-size:20px">«В подкаталогах каталога Проза» — значит во <b>всех</b> папках внутри Прозы, на <b>любой глубине</b>.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ПОИСК В ПРОВОДНИКЕ -->
+<section class="slide" data-stage="6" data-note="Обычный поиск, без маски. Сначала ученики САМИ отмечают названия, которые, по их мнению, найдутся (нажатие на название), потом «Проверить»: зелёные — угадали, красные — лишние, жёлтые с пунктиром — пропустили. Затем меняем запрос: tx → txt → доклад. Вывод: поиск находит буквы в любом месте имени — и в расширении, и у папок. Справа — разбираем, где txt расширение, а где часть имени.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Поиск в Проводнике</h2>
+  <p class="muted" style="font-size:20px;margin:-6px 0 12px">Поле <b>🔍 Поиск</b> справа вверху ищет в открытой папке и во <b>всех вложенных</b>. <b>Что он найдёт?</b></p>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:700px;flex:none"><div class="guess" id="gSearch"></div></div>
+    <div class="col" style="display:grid;gap:10px">
+      <div class="card" style="padding:12px 16px">
+        <h3 style="margin-bottom:4px">Ищем «txt». Это расширение или часть имени?</h3>
+        <p style="font-size:18px;margin-top:6px">new.docx.txt — <span class="ans"><span>расширение</span></span></p>
+        <p style="font-size:18px;margin-top:6px">new.txt.docx — <span class="ans"><span>часть имени</span></span></p>
+        <p style="font-size:18px;margin-top:6px">raftxtreme.mp4 — <span class="ans"><span>часть имени</span></span></p>
+        <p style="font-size:18px;margin-top:6px">txt-project.txt — <span class="ans"><span>и то, и другое</span></span></p>
+      </div>
+      <div class="rule step" style="font-size:19px">Поиск без маски находит <b>все</b> названия с этими буквами — в любом месте, и файлы, и папки. Нужно точнее? → <b>маска</b>.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- МАСКИ 1: ЗВЁЗДОЧКА -->
+<section class="slide" data-stage="6" data-note="Маски по шагам. Шаг 1 — звёздочка. Открываем примеры по одному (→), особенно хитрость с Омск.* — звёздочка может «съесть» и точку. Потом справа ученики отмечают файлы для маски *tx.jpeg и проверяют. Важно: tx.jpeg тоже найдётся — на месте * может не быть ничего.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Маска и звёздочка&nbsp;*</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:520px;flex:none;display:grid;gap:10px">
+      <div class="rule" style="font-size:20px"><b>Маска</b> — имя файла, в котором неизвестная часть заменена специальными символами.</div>
+      <div class="sym"><code>*</code><p style="font-size:19px;line-height:1.3"><b>любое</b> количество любых символов — даже ни одного</p></div>
+      <div class="card step" style="padding:10px 16px"><p style="font-size:19px"><code class="mk">*.pdf</code> — любое имя, расширение pdf</p></div>
+      <div class="card step" style="padding:10px 16px"><p style="font-size:19px"><code class="mk">new-*.docx</code> — имя начинается с «new-», расширение docx</p></div>
+      <div class="card soft step" style="padding:10px 16px"><p style="font-size:19px"><code class="mk">Омск.*</code> — хитрость: найдётся и «Омск.txt», и «Омск.фото.png»</p></div>
+    </div>
+    <div class="col card" style="padding:12px 16px">
+      <h3 style="margin-bottom:6px">Какие файлы подходят под маску?</h3>
+      <div class="guess" id="gStar"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- МАСКИ 2: СТРОГАЯ И НЕСТРОГАЯ -->
+<section class="slide" data-stage="6" data-note="Шаг 2 — строгая и нестрогая маска. В поиске Windows маска без кавычек нестрогая: находятся и имена с лишними символами до и после. Ученики отмечают файлы для доклад*.doc, проверяют; затем переключаем на маску в кавычках и снова угадывают. Вывод: *.doc без кавычек найдёт и .docx.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Строгая и нестрогая маска</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:640px;flex:none"><div class="guess" id="gStrict"></div></div>
+    <div class="col" style="display:grid;gap:10px">
+      <div class="card blue" style="padding:12px 16px"><p style="font-size:19px">В поиске Windows маска <b>нестрогая</b>: найдутся и названия с <b>лишними символами</b> до и после неё.</p></div>
+      <div class="rule" style="font-size:19px">Чтобы маска стала <b>строгой</b>, её берут в <b>кавычки</b>: <code class="mk">"доклад*.doc"</code></div>
+      <div class="card soft step" style="padding:12px 16px"><p style="font-size:19px">⚠️ <code class="mk">*.doc</code> без кавычек найдёт и <b>.docx</b>. Нужен только .doc — пишем <code class="mk">"*.doc"</code></p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- МАСКИ 3: ЗНАК ВОПРОСА -->
+<section class="slide" data-stage="6" data-note="Шаг 3 — знак вопроса: ровно один символ. С ? маску берём в кавычки, иначе она нестрогая и найдёт имена длиннее. Ученики отмечают файлы для «????.txt», потом для «test?.txt». Ловушка: test12.txt и test.txt не подходят под test?.txt.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Знак вопроса&nbsp;?</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:480px;flex:none;display:grid;gap:10px">
+      <div class="sym"><code>?</code><p style="font-size:19px;line-height:1.3">ровно <b>один</b> любой символ</p></div>
+      <div class="card step" style="padding:10px 16px"><p style="font-size:19px"><code class="mk">"????.txt"</code> — имя ровно из 4 символов</p></div>
+      <div class="card step" style="padding:10px 16px"><p style="font-size:19px"><code class="mk">"test?.txt"</code> — test1.txt, testA.txt, но <b>не</b> test12.txt</p></div>
+      <div class="rule step" style="font-size:19px">С <b>?</b> маску пишем <b>в кавычках</b> — иначе найдутся и имена длиннее.</div>
+    </div>
+    <div class="col card" style="padding:12px 16px">
+      <h3 style="margin-bottom:6px">Какие файлы подходят под маску?</h3>
+      <div class="guess" id="gQ"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- МАСКИ 4: КАКУЮ МАСКУ ВЫБРАТЬ -->
+<section class="slide" data-stage="6" data-note="Шаг 4 — какую маску выбрать для задания. Класс голосует, потом нажимаем на варианты: каждый вариант объясняет, почему подходит или нет. Важно: имя каталога в маску не пишем — каталог открываем, а маска описывает файлы.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Какую маску выбрать?</h2>
+  <div class="oge" style="margin-bottom:14px">
+    <span class="lbl">Пример задания</span>
+    <p style="font-size:21px">Сколько файлов с расширением <b>.jpeg</b> содержится в подкаталоге <b>Живопись</b> каталога <b>ЗАДАНИЕ 12</b>? В ответе укажите только число.</p>
+  </div>
+  <div class="choice" id="chMask">
+    <button type="button" data-ok="0" data-why="Это имя каталога, а не файла. Каталог мы открываем, в маску его не пишем.">ЗАДАНИЕ 12.jpeg</button>
+    <button type="button" data-ok="0" data-why="Найдётся только файл с именем «Живопись». А нам нужны все файлы .jpeg в этой папке.">Живопись.jpeg</button>
+    <button type="button" data-ok="1" data-why="Любое имя, расширение jpeg. Ищем, открыв папку Живопись.">*.jpeg</button>
+    <button type="button" data-ok="0" data-why="Другое расширение: jpg ≠ jpeg.">*.jpg</button>
+  </div>
+  <p class="chwhy" id="chWhy"></p>
+  <div class="rule step" style="margin-top:12px;font-size:21px">Порядок: открыть <b>ЗАДАНИЕ 12 → Живопись</b>, ввести в поиск <code class="mk">*.jpeg</code>, дождаться конца поиска, прочитать «Элементов».</div>
+</div>
+</section>
+
+<!-- 15. ЗАДАНИЕ 12 -->
+<section class="slide" data-stage="6" data-note="Как выглядит задание 12 на экзамене. Оно выполняется на компьютере: ученику дают папку с файлами. Главное: зайти В НУЖНЫЙ каталог и только потом вводить маску в поиск — поиск идёт по текущей папке и всем вложенным. Маска без кавычек нестрогая; если в папке есть похожие расширения (doc/docx, htm/html) — маску берём в кавычки. Большой каталог ищется не мгновенно — дождаться, пока полоса поиска дойдёт до конца. Размер в байтах — через «Свойства», в списке размер показан в КБ и округлён.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner">
+  <h2>Задание 12 ОГЭ</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col" style="display:grid;gap:12px">
+      <div class="oge">
+        <span class="lbl">Задание 12 · 1 балл · на компьютере</span>
+        <p style="font-size:21px">Сколько файлов с расширением <b>.txt</b> содержится в подкаталогах каталога <b>Проза</b>? В ответе укажите только число.</p>
+      </div>
+      <div class="oge">
+        <span class="lbl">Ещё бывает так</span>
+        <p style="font-size:20px">Определите <b>размер</b> наименьшего (наибольшего) файла в байтах среди файлов с расширением .htm…</p>
+      </div>
+      <div class="card soft step" style="padding:12px 18px">
+        <h3 style="margin-bottom:4px">⚠️ Ловушки</h3>
+        <p style="font-size:18px">• Сначала <b>войти</b> в нужный каталог, потом искать</p>
+        <p style="font-size:18px">• Без кавычек <b>*.doc</b> найдёт и .docx — тогда пишем <b>"*.doc"</b></p>
+        <p style="font-size:18px">• Большая папка ищется не сразу — <b>дождаться</b> конца поиска</p>
+        <p style="font-size:18px">• Размер в <b>байтах</b> — в «Свойствах»</p>
+      </div>
+    </div>
+    <div class="card" style="width:520px;flex:none;padding:16px 20px">
+      <h3>Как решать в Проводнике</h3>
+      <ul class="list">
+        <li class="step" style="font-size:20px"><span class="num">1</span><span>Открыть каталог <b>Проза</b></span></li>
+        <li class="step" style="font-size:20px"><span class="num">2</span><span>В поле <b>🔍 Поиск</b> ввести маску <code style="font-weight:800">*.txt</code></span></li>
+        <li class="step" style="font-size:20px"><span class="num">3</span><span>Внизу окна прочитать <b>«Элементов: N»</b></span></li>
+        <li class="step" style="font-size:20px;align-items:flex-start"><span class="num">4</span><span>Для размера: отсортировать по столбцу <b>«Размер»</b>, выделить файл → <b>Свойства</b></span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 16. ТРЕНАЖЁР -->
+<section class="slide" id="sEx" data-stage="6" data-note="Тренажёр «Проводник». Вкладка «Пример» → «Показать в Проводнике»: тренажёр сам откроет Прозу и введёт маску. Дальше ученики у доски: двойной щелчок открывает папку, поиск — справа вверху, внизу — «Элементов». Свойства — кнопка «ⓘ Свойства» (или двойной щелчок по файлу). Поиск устроен как в Windows: без маски — по буквам в любом месте имени, маска без кавычек — нестрогая, в кавычках — строгая. Эту же страницу ученики могут открыть сами: ссылка урока с #trenazher в конце.">
+<div class="stagetag"><b>Этап 6</b> · Задание 12 ОГЭ · 16 мин</div>
+<div class="inner" style="padding-top:64px">
+  <div class="row" style="gap:16px;align-items:stretch;height:584px">
+    <div style="width:800px;flex:none"><div id="exLesson" style="height:584px"></div></div>
+    <div class="col card" style="padding:12px 14px;overflow:auto"><div class="qz" id="qzEx" style="font-size:17px"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- 17. САМОПРОВЕРКА -->
+<section class="slide" data-stage="7" data-note="Класс показывает «верно / неверно» (большой палец вверх / вниз), затем открываем ответ кликом.">
+<div class="stagetag"><b>Этап 7</b> · Самопроверка · 2 мин</div>
+<div class="inner">
+  <h2>Верно или неверно?</h2>
+  <div style="display:grid;gap:10px">
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">1. Запись — это столбец таблицы. <span class="ans"><span>Неверно: запись — строка, столбец — поле</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">2. Ключ — поле, значения которого не повторяются. <span class="ans"><span>Верно</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">3. Папки на компьютере — сетевая модель. <span class="ans"><span>Неверно: иерархическая (дерево)</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">4. Поиск <b>tx</b> найдёт папку <b>matxgraph</b>. <span class="ans"><span>Верно: буквы ищутся в любом месте</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">5. Маска <b>"?.txt"</b> в кавычках найдёт файл <b>ab.txt</b>. <span class="ans"><span>Неверно: ? — ровно один символ</span></span></p></div>
+  </div>
+</div>
+</section>
+
+<!-- 18. РЕФЛЕКСИЯ -->
+<section class="slide" data-stage="8" data-note="Каждый продолжает одну фразу вслух. Проверяем план урока (4 пункта).">
+<div class="stagetag"><b>Этап 8</b> · Рефлексия · 1 мин</div>
+<div class="inner">
+  <h2>Продолжите фразу</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card" style="margin-bottom:10px"><p>🗄️ База данных — это…</p></div>
+      <div class="card" style="margin-bottom:10px"><p>🔑 Ключ нужен, чтобы…</p></div>
+      
+      <div class="card" style="margin-bottom:10px"><p>🔍 Кавычки в маске нужны, чтобы…</p></div>
+      <div class="card"><p>🤔 Самым трудным сегодня было…</p></div>
+    </div>
+    <div class="card soft" style="width:450px;flex:none">
+      <h3>Запомнили?</h3>
+      <p style="font-size:21px">✔ Запись — строка, поле — столбец</p>
+      <p style="font-size:21px;margin-top:6px">✔ Ключ не повторяется</p>
+      <p style="font-size:21px;margin-top:6px">✔ Модели: иерархическая, сетевая, реляционная</p>
+      <p style="font-size:21px;margin-top:6px">✔ <b>*</b> — сколько угодно символов, <b>?</b> — ровно один</p>
+      <p style="font-size:21px;margin-top:6px">✔ <b>"…"</b> — строгая маска</p>
+      <p style="font-size:21px;margin-top:6px">✔ Задание 12: войти в каталог → маска в поиск</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 19. ПРАКТИКА -->
+<section class="slide" data-stage="9" data-note="Ссылку на практику отправить в Umaclass (файл praktika-9-zadanie-4-12.html). В конце ученики копируют отчёт в Umaclass. Тренажёр «Проводник» — ссылка на этот урок с #trenazher в конце.">
+<div class="stagetag"><b>Этап 9</b> · Практика · 1 мин</div>
+<div class="inner">
+  <h2>Практика 💻</h2>
+  <p class="lead">Откройте ссылку, которую я отправлю в Umaclass. Работаем самостоятельно — с компьютера или телефона.</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px">
+    <div class="card"><p style="font-size:34px;line-height:1">🕸️</p><p style="font-size:21px;margin-top:6px"><b>Часть 1 · Задание 4.</b> Построй граф сам: вершины → рёбра → длины. Потом — кратчайший путь.</p></div>
+    <div class="card"><p style="font-size:34px;line-height:1">🔍</p><p style="font-size:21px;margin-top:6px"><b>Часть 2 · Задание 12.</b> Нажми «Далее» — Проводник и маски.</p></div>
+  </div>
+  <div style="margin-top:30px;text-align:center" id="practiceBox"></div>
+</div>
+</section>
+
+</div>
+<div id="notes"></div><div id="bar"></div>
+</div>
+
+<!-- ============ ТРЕНАЖЁР ДЛЯ УЧЕНИКОВ ============ -->
+<div id="tr">
+  <header><div class="wrap"><span class="tl">🔍 Тренажёр «Проводник» · 9 класс</span><button class="tolesson" id="toLesson" type="button">к уроку</button></div></header>
+  <main class="wrap">
+    <h1>Задание 12 ОГЭ: поиск файлов по маске</h1>
+    <p class="lead">Это учебная копия Проводника Windows. Открывай папки двойным щелчком, вводи маску в поле «Поиск» справа вверху — поиск работает так же, как в Windows.</p>
+    <div class="card">
+      <div class="masks">
+        <div><code>*</code> — любое количество любых символов (даже ни одного)</div>
+        <div><code>?</code> — ровно один любой символ</div>
+        <div><code>"…"</code> — маска в кавычках строгая. Без кавычек находятся и имена с лишними символами до и после</div>
+        <div>Без маски поиск находит буквы в <b>любом месте</b> имени. Размер в байтах — <b>«ⓘ Свойства»</b></div>
+      </div>
+    </div>
+    <div class="exwrap"><div id="exPage" style="height:100%"></div></div>
+    <div class="card"><h2 style="font-family:'PT Serif',serif;font-size:22px">Вопросы</h2><div class="qz" id="qzPage"></div></div>
+  </main>
+</div>
+
+<script type="application/json" id="stages">[["Оргмомент",1],["Повторение",5],["Мотивация",3],["Тема и цель",1],["Новое знание",10],["Задание 12 ОГЭ",16],["Самопроверка",2],["Рефлексия",1],["Практика",1]]</script>
+<script>
+/* ===== Настройки для учителя =====
+   practiceUrl — ссылка на практику (если вставить, на последнем слайде появится кнопка). */
+const CONFIG={practiceUrl:""};
+
+const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s??"").toLowerCase().replace(/ё/g,"е").replace(/[^0-9a-zа-я]/g,"");
+
+/* ===== Граф и таблица (повторение) ===== */
+let GID=0;
+function Graph(svg,cfg){
+  const r=cfg.r||26,P=cfg.pos,key=(u,v)=>[u,v].sort().join("-");
+  const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return [x/l,y/l];};
+  const E=cfg.edges.map(([u,v,w,b])=>{const [x1,y1]=P[u],[x2,y2]=P[v];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+    const mx=(x1+x2)/2,my=(y1+y2)/2,bb=b||0,cx=mx+nx*bb,cy=my+ny*bb,a=unit(cx-x1,cy-y1),c=unit(cx-x2,cy-y2),f=n=>n.toFixed(1);
+    return {k:key(u,v),w,d:`M${f(x1+a[0]*r)},${f(y1+a[1]*r)} Q${f(cx)},${f(cy)} ${f(x2+c[0]*r)},${f(y2+c[1]*r)}`,lx:mx+nx*bb/2,ly:my+ny*bb/2};});
+  let h=E.map(e=>`<path class="ed" data-k="${e.k}" d="${e.d}"/>`).join("")+E.map(e=>`<path class="hit" data-k="${e.k}" d="${e.d}"/>`).join("")+
+    E.map(e=>`<text class="w" data-k="${e.k}" x="${e.lx.toFixed(1)}" y="${e.ly.toFixed(1)}">${e.w}</text>`).join("")+
+    Object.keys(P).map(n=>`<g class="nd"><circle cx="${P[n][0]}" cy="${P[n][1]}" r="${r}"/><text x="${P[n][0]}" y="${P[n][1]+1}">${n}</text></g>`).join("");
+  svg.setAttribute("viewBox",cfg.vb);svg.classList.add("gr");svg.innerHTML=h;
+  const els=k=>svg.querySelectorAll(`[data-k="${k}"]`);
+  return {key,els,
+    hl(p,cls="best"){for(let i=1;i<p.length;i++)els(key(p[i-1],p[i])).forEach(x=>x.classList.add(cls));},
+    mark(k,cls){els(k).forEach(x=>x.classList.add(cls));},
+    clear(...c){(c.length?c:["best"]).forEach(cl=>svg.querySelectorAll("."+cl).forEach(x=>x.classList.remove(cl)));},
+    onEdge(cb){svg.querySelectorAll(".hit").forEach(x=>x.addEventListener("click",()=>cb(x.dataset.k)));}};
+}
+function Matrix(el,cfg){
+  const W={};cfg.edges.forEach(([u,v,w])=>{W[u+v]=w;W[v+u]=w;});
+  el.innerHTML=`<table class="mt${cfg.small?" sm":""}"><tr><th class="cn"></th>${cfg.names.map(n=>`<th>${n}</th>`).join("")}</tr>`+
+    cfg.names.map(a=>`<tr><th>${a}</th>`+cfg.names.map(b=>a===b?`<td class="dg"></td>`:`<td>${W[a+b]??""}</td>`).join("")+"</tr>").join("")+"</table>";
+}
+/* слайд «Какой граф соответствует таблице?» */
+(function(){
+  const names=["A","B","C","D"],pos={A:[60,150],B:[200,45],C:[200,255],D:[340,150]};
+  const T=[["A","B",4],["A","C",2],["B","C",1],["B","D",5],["C","D",8]];
+  const V=[ [["A","B",2],["A","C",4],["B","C",1],["B","D",5],["C","D",8]], T, [["A","B",4],["A","C",2],["B","D",5],["C","D",8]] ];
+  Matrix($("#tM"),{names,edges:T,small:true});
+  const cards=$$("#sM .mg");
+  cards.forEach((c,i)=>{Graph($("svg",c),{pos,edges:V[i],vb:"20 10 360 280",r:24});
+    const set=()=>{c.classList.add(i===1?"good":"bad");$(".ans",c).classList.add("shown");};
+    c.addEventListener("click",set);c.addEventListener("reveal",set);});
+  $("#sM").addEventListener("enter",e=>cards.forEach((c,i)=>{c.classList.remove("good","bad");if(e.detail.all)c.classList.add(i===1?"good":"bad");}));
+})();
+/* слайды «Найдите ошибки» и «Кратчайший путь» — одна таблица */
+const T5={names:["A","B","C","D","E"],edges:[["A","B",3],["A","C",5],["B","C",1],["B","D",6],["C","D",2],["C","E",7],["D","E",3]],
+  pos:{A:[60,220],B:[220,90],C:[220,350],D:[420,150],E:[620,250]},vb:"0 0 680 420"};
+(function(){
+  Matrix($("#tE"),T5);
+  const bad=[["A","B",3],["A","C",5],["B","C",1],["B","D",6],["C","D",4],["C","E",7],["D","E",3],["B","E",9,-150]];
+  const G=Graph($("#gE"),{...T5,edges:bad});
+  const ERR=["C-D","B-E"],s=$("#sE");
+  const show=k=>{G.mark(k,"bad");const a=$(`#sE .ans[data-e="${k}"]`);if(a)a.classList.add("shown");};
+  G.onEdge(k=>{if(ERR.includes(k))show(k);else{G.mark(k,"okf");setTimeout(()=>G.clear("okf"),700);}});
+  s.addEventListener("reveal",e=>{const k=e.target.dataset.e;if(k)G.mark(k,"bad");});
+  s.addEventListener("enter",e=>{G.clear("bad","okf");if(e.detail.all)ERR.forEach(k=>G.mark(k,"bad"));});
+})();
+(function(){
+  Matrix($("#tW"),T5);const G=Graph($("#gW"),T5),best=["A","B","C","D","E"];
+  const s=$("#sW");
+  s.addEventListener("enter",e=>{G.clear();if(e.detail.all)G.hl(best);});
+  s.addEventListener("reveal",e=>{if(e.target.dataset.x==="a")G.hl(best);});
+})();
+/* слайд «Таблица без фильтров» */
+function plainTable(){
+  const rows=FLAT;
+  $("#tPlain").innerHTML=`<table class="st" style="font-size:17px;width:100%"><thead><tr><th>Дата</th><th>Магазин</th><th>Товар</th><th>Операция</th><th>Упаковок</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr class="${r.shop==="ул. Мира, 12"&&r.g==="Кефир"&&r.op==="Продажа"?"tg":""}"><td>${r.d}</td><td>${r.shop}</td><td>${r.g}</td><td>${r.op}</td><td style="text-align:right;font-weight:800">${r.q}</td></tr>`).join("")+"</tbody></table>";
+  const s=$("#sT"),on=v=>$$("#tPlain tr.tg").forEach(t=>t.classList.toggle("hl",v));
+  s.addEventListener("enter",e=>on(e.detail.all));
+  s.addEventListener("reveal",e=>{if(e.target.dataset.x==="rows")on(true);});
+}
+
+/* ===== Живая база (мотивация) ===== */
+const SHOPS={"М1":"ул. Мира, 12","М2":"ул. Лесная, 3","М3":"пр. Победы, 40"};
+const GOODS={"А1":"Молоко","А2":"Кефир","А3":"Хлеб","А4":"Сыр","А5":"Батон"};
+const FLAT=[
+ ["01.11","М1","А1","Поступление",40],["01.11","М1","А2","Поступление",30],["01.11","М2","А1","Поступление",25],["01.11","М3","А2","Поступление",20],
+ ["02.11","М1","А1","Продажа",18],["02.11","М1","А2","Продажа",12],["02.11","М2","А3","Поступление",50],["02.11","М3","А2","Продажа",9],
+ ["03.11","М2","А1","Продажа",15],["03.11","М3","А1","Поступление",35],["03.11","М2","А3","Продажа",32],["03.11","М3","А1","Продажа",21],
+ ["04.11","М1","А2","Продажа",10],["04.11","М3","А4","Поступление",15],["04.11","М1","А5","Поступление",20],["04.11","М3","А2","Продажа",6]
+].map(([d,s,a,op,q])=>({d,shop:SHOPS[s],g:GOODS[a],op,q}));
+function LiveDB(root,T){
+  const F={};
+  function render(){
+    const rows=T.rows.filter(r=>T.cols.every(c=>!F[c.k]||String(r[c.k])===F[c.k]));
+    let h='<div class="tw"><table><thead><tr>'+T.cols.map(c=>`<th>${c.label}</th>`).join("")+'</tr><tr class="flt">'+
+      T.cols.map(c=>c.num?"<th></th>":`<th><select data-k="${c.k}" class="${F[c.k]?"act":""}"><option value="">все</option>${[...new Set(T.rows.map(r=>String(r[c.k])))].map(v=>`<option ${F[c.k]===v?"selected":""}>${esc(v)}</option>`).join("")}</select></th>`).join("")+
+      "</tr></thead><tbody>"+rows.map(r=>"<tr>"+T.cols.map(c=>`<td class="${c.num?"n":""}">${esc(r[c.k])}</td>`).join("")+"</tr>").join("")+
+      (rows.length?"":`<tr><td colspan="${T.cols.length}" style="text-align:center;color:#8a6a4a">нет подходящих строк</td></tr>`)+"</tbody></table></div>";
+    const any=Object.values(F).some(Boolean);
+    h+=`<div class="foot"><span>Строк: <b>${rows.length}</b> из ${T.rows.length}</span><span>Сумма «Упаковок»: <b>${rows.reduce((s,r)=>s+r.q,0)}</b></span><button type="button" class="clr" ${any?"":"disabled"}>Сбросить фильтры</button></div>`;
+    root.innerHTML=h;
+    $$("select",root).forEach(s=>s.onchange=()=>{F[s.dataset.k]=s.value;render();});
+    $(".clr",root).onclick=()=>{Object.keys(F).forEach(k=>delete F[k]);render();};
+  }
+  render();
+}
+LiveDB($("#ldbFlat"),{cols:[{k:"d",label:"Дата"},{k:"shop",label:"Магазин"},{k:"g",label:"Товар"},{k:"op",label:"Операция"},{k:"q",label:"Упаковок",num:1}],rows:FLAT});
+
+/* ===== Маски ===== */
+function glob(mask,name){
+  const re="^"+mask.trim().split("").map(c=>c==="*"?".*":c==="?"?".":c.replace(/[.+^${}()|[\]\\]/g,"\\$&")).join("")+"$";
+  try{return new RegExp(re,"i").test(name);}catch(e){return false;}
+}
+plainTable();
+/* Поиск как в Проводнике Windows:
+   — без * и ? : ищем буквы в любом месте имени (и у файлов, и у папок);
+   — маска без кавычек — нестрогая: до и после могут быть любые символы;
+   — маска в кавычках "…" — строгая: имя целиком должно подходить под маску. */
+function winMatch(q,name){
+  q=String(q||"").trim();if(!q)return false;
+  const m=q.match(/^["«“](.*)["»”]$/);
+  if(m){const inner=m[1];if(!inner)return false;return /[*?]/.test(inner)?glob(inner,name):name.toLowerCase().includes(inner.toLowerCase());}
+  if(!/[*?]/.test(q))return name.toLowerCase().includes(q.toLowerCase());
+  const re=q.split("").map(c=>c==="*"?".*":c==="?"?".":c.replace(/[.+^${}()|[\]\\]/g,"\\$&")).join("");
+  try{return new RegExp(re,"i").test(name);}catch(e){return false;}
+}
+/* «Угадай, что найдёт поиск»: ученики отмечают названия, потом проверяют */
+function Guess(root,cfg){
+  const files=cfg.files,qs=cfg.queries;let checked=false;const sel=new Set();
+  root.innerHTML=`<div class="sbox"><span>🔍</span><input type="text" spellcheck="false" autocomplete="off" ${cfg.fixed?"readonly":""}></div>
+    ${qs.length>1?`<div class="mask gq">${qs.map(q=>`<button type="button" class="pr">${esc(q)}</button>`).join("")}</div>`:""}
+    <p class="gh">Нажмите на названия, которые <b>найдутся</b>, — потом «Проверить».</p>
+    <div class="fl">${files.map((f,i)=>`<span data-i="${i}" title="${esc(f.replace("/",""))}">${f.endsWith("/")?"📁 ":""}${esc(f.replace("/",""))}</span>`).join("")}</div>
+    <div class="gbar"><button type="button" class="btn-o gc">Проверить</button><button type="button" class="btn-o ghost gz">Заново</button><span class="gres"></span></div>`;
+  const inp=$("input",root),chips=$$(".fl span",root),res=$(".gres",root);
+  const match=i=>winMatch(inp.value,files[i].replace("/",""));
+  function paint(){
+    chips.forEach((c,i)=>{c.className="";if(!checked){if(sel.has(i))c.classList.add("pick");return;}
+      const m=match(i),p=sel.has(i);c.classList.add(m&&p?"hit":p?"wrong":m?"miss":"rest");});
+    $$(".pr",root).forEach(b=>b.classList.toggle("on",b.textContent===inp.value.trim()));
+    if(!checked){res.textContent="";return;}
+    const need=files.filter((f,i)=>match(i)).length,hit=[...sel].filter(match).length,extra=sel.size-hit,miss=need-hit;
+    res.innerHTML=extra||miss?`Найдётся: <b>${need}</b>. Угадано ${hit}, лишних ${extra}, пропущено ${miss}`:`🎉 Всё верно! Найдётся <b>${need}</b>`;
+    res.style.color=extra||miss?"#b8650f":"#2f7d32";
+  }
+  function reset(){checked=false;sel.clear();paint();}
+  chips.forEach((c,i)=>c.onclick=()=>{if(checked)return;sel.has(i)?sel.delete(i):sel.add(i);paint();});
+  $(".gc",root).onclick=()=>{checked=true;paint();};
+  $(".gz",root).onclick=reset;
+  inp.addEventListener("input",reset);
+  $$(".pr",root).forEach(b=>b.onclick=()=>{inp.value=b.textContent;reset();});
+  inp.value=qs[0];reset();
+  return {reset};
+}
+const GS=[
+  Guess($("#gSearch"),{queries:["tx","txt","доклад"],
+    files:["приглашение.pptx","img_67tx2.jpeg","project summary.docx","borodino.txt","matxgraph/","new.docx.txt","new.txt.docx","raftxtreme.mp4","txt-project.txt","доклад.doc","мой доклад.doc","Отчёты/"]}),
+  Guess($("#gStar"),{queries:["*tx.jpeg"],fixed:true,
+    files:["tx.jpeg","img_67tx.jpeg","img_67tx2.jpeg","photo_tx.jpeg","text.jpeg","tx.png","matx.jpeg","tx.jpg","отчёт.jpeg"]}),
+  Guess($("#gStrict"),{queries:["доклад*.doc","\"доклад*.doc\""],fixed:true,
+    files:["мой доклад.doc","доклад.doc","доклад по биологии.doc","доклад_2.docx","доклад.docx","отчёт.doc","реферат.doc","докладчик.txt","Доклады/"]}),
+  Guess($("#gQ"),{queries:["\"????.txt\"","\"test?.txt\""],fixed:true,
+    files:["list.txt","nos.txt","zima.txt","osen.txt","poem.txt","test.txt","test1.txt","testA.txt","test12.txt","tests.txt","sneg.htm","a.txt"]})
+];
+/* выбор маски */
+(function(){
+  const box=$("#chMask"),why=$("#chWhy");
+  $$("button",box).forEach(b=>b.onclick=()=>{b.classList.add(b.dataset.ok==="1"?"ok":"no");why.textContent=(b.dataset.ok==="1"?"✓ ":"✗ ")+b.textContent+": "+b.dataset.why;why.style.color=b.dataset.ok==="1"?"#2f7d32":"#b23c2c";});
+})();
+/* при входе на слайд — сбросить отметки */
+$$(".guess").forEach((g,i)=>{const sl=g.closest(".slide");if(sl)sl.addEventListener("enter",()=>GS[i]&&GS[i].reset());});
+$("#chMask").closest(".slide").addEventListener("enter",e=>{$$("#chMask button").forEach(b=>b.classList.remove("ok","no"));$("#chWhy").textContent="";
+  if(e.detail.all){const b=$('#chMask [data-ok="1"]');b.click();}});
+
+/* ===== Файловая система для тренажёра ===== */
+function hash(s){let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619);}return x>>>0;}
+const EXT={txt:[1200,48000,"Текстовый документ","📄"],htm:[2100,36000,"HTML-документ","🌐"],doc:[22000,96000,"Документ Word 97–2003","📝"],docx:[12000,64000,"Документ Word","📝"],
+  rtf:[8000,72000,"Документ RTF","📝"],pdf:[90000,2600000,"Документ PDF","📕"],xlsx:[9000,130000,"Лист Excel","📊"],pptx:[400000,3600000,"Презентация PowerPoint","📽️"],jpg:[60000,950000,"Файл JPG","🖼️"]};
+function F(name,path){const ext=name.split(".").pop(),e=EXT[ext],h=hash(path+"/"+name);
+  const d=new Date(Date.UTC(2023,0,1)+(h%640)*86400000+((h>>>10)%600)*60000);
+  return {name,ext,bytes:e[0]+h%(e[1]-e[0]),date:d,type:e[2],icon:e[3]};}
+function D(name,kids){return {name,dir:true,kids};}
+const TREE={"Проза":{"Гоголь":"nos.txt shinel.txt revizor.doc vii.htm taras.txt mertvye.rtf","Пушкин":"dubrovsky.txt kapitan.txt pikovaya.doc metel.htm vystrel.txt biografia.pdf",
+    "Толстой":"detstvo.txt kavkaz.rtf voina.txt hadji.doc bal.htm","Чехов":{"_":"tolsty.txt hameleon.txt toska.htm vanka.doc loshad.txt","Рассказы":"dama.txt ionych.txt kryzhovnik.htm"}},
+  "Поэзия":{"Есенин":"bereza.htm sobaka.txt pismo.htm klen.htm shagane.htm","Лермонтов":"parus.htm borodino.txt sosna.htm mtsyri.doc son.htm demon.rtf","Пушкин":"osen.htm zima.htm prorok.txt sneg.htm uznik.htm chaadaev.txt"},
+  "Наука":{"Биология":"kletka.pdf rasteniya.docx zhivotnye.pptx mikroskop.jpg opyt.xlsx","Физика":"sila.pdf tok.docx izmereniya.xlsx molniya.jpg optika.pdf zvuk.pptx","Химия":"metally.pdf reakcii.docx tablica.xlsx kolba.jpg kisloty.pdf"}};
+function build(name,spec,path){
+  const kids=[];
+  if(typeof spec==="string")spec.split(" ").forEach(f=>kids.push(F(f,path)));
+  else Object.entries(spec).forEach(([k,v])=>{if(k==="_")v.split(" ").forEach(f=>kids.push(F(f,path)));else kids.push(build(k,v,path+"\\"+k));});
+  return D(name,kids);
+}
+const FS=build("ОГЭ-12",TREE,"ОГЭ-12");
+function nodeAt(p){return p.reduce((n,nm)=>n.kids.find(k=>k.dir&&k.name===nm),FS);}
+function filesUnder(p){const out=[];(function w(n){n.kids.forEach(k=>k.dir?w(k):out.push(k));})(nodeAt(p));return out;}
+const nf=n=>n.toLocaleString("ru-RU").replace(/\u00a0/g," ");
+function sig3(v){return (v<10?(Math.floor(v*100)/100).toFixed(2):v<100?(Math.floor(v*10)/10).toFixed(1):String(Math.floor(v))).replace(".",",");}
+function fmtSize(b){if(b<1024)return b+" байт";const k=b/1024;if(k<1024)return sig3(k)+" КБ";return sig3(k/1024)+" МБ";}
+const kb=b=>nf(Math.ceil(b/1024))+" КБ";
+const fdate=d=>`${String(d.getUTCDate()).padStart(2,"0")}.${String(d.getUTCMonth()+1).padStart(2,"0")}.${d.getUTCFullYear()} ${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")}`;
+
+/* ===== Проводник ===== */
+function Explorer(root){
+  const st={path:[],back:[],fwd:[],q:"",sel:new Set(),sort:{k:"name",d:1}};
+  let items=[];
+  root.innerHTML=`<div class="ex">
+    <div class="ex-title"><span class="tt"></span><span class="wc2"><span>—</span><span>☐</span><span>✕</span></span></div>
+    <div class="ex-bar"><button class="nv" data-a="back" title="Назад">←</button><button class="nv" data-a="fwd" title="Вперёд">→</button><button class="nv" data-a="up" title="Вверх">↑</button>
+      <div class="ex-addr"></div><div class="ex-search">🔍<input type="text" spellcheck="false" autocomplete="off"><button class="x" type="button" title="Очистить">✕</button></div></div>
+    <div class="ex-tools"><button data-a="all">☑ Выделить всё</button><button data-a="props">ⓘ Свойства</button><span class="tip">Двойной щелчок — открыть папку</span></div>
+    <div class="ex-body"><div class="ex-tree"></div><div class="ex-main" tabindex="0"></div></div>
+    <div class="ex-status"></div><div class="ex-modal"></div></div>`;
+  const inp=$(".ex-search input",root),main=$(".ex-main",root),modal=$(".ex-modal",root);
+  const cur=()=>nodeAt(st.path);
+  function collect(){
+    if(!st.q)return cur().kids.map(it=>({it,rel:""}));
+    const q=st.q,out=[];
+    (function w(n,rel){n.kids.forEach(k=>{const ok=winMatch(q,k.name);if(ok)out.push({it:k,rel:rel.join("\\")});if(k.dir)w(k,[...rel,k.name]);});})(cur(),[]);
+    return out;
+  }
+  function sortItems(a){const {k,d}=st.sort;
+    return a.sort((x,y)=>{if(x.it.dir!==y.it.dir)return x.it.dir?-1:1;let r=0;
+      if(k==="name")r=x.it.name.localeCompare(y.it.name,"ru");
+      else if(k==="size")r=(x.it.bytes||0)-(y.it.bytes||0);
+      else if(k==="date")r=(x.it.date||0)-(y.it.date||0);
+      else if(k==="type")r=(x.it.type||"Папка").localeCompare(y.it.type||"Папка","ru");
+      else if(k==="rel")r=x.rel.localeCompare(y.rel,"ru");
+      return r*d||x.it.name.localeCompare(y.it.name,"ru");});}
+  function draw(){
+    const name=st.path.length?st.path[st.path.length-1]:"ОГЭ-12";
+    $(".tt",root).textContent=(st.q?`Результаты поиска в «${name}»`:name)+" — Проводник";
+    $('[data-a="back"]',root).disabled=!st.back.length;$('[data-a="fwd"]',root).disabled=!st.fwd.length;$('[data-a="up"]',root).disabled=!st.path.length;
+    $(".ex-addr",root).innerHTML=`<span style="padding:0 4px">💻</span><i>›</i><span style="padding:0 4px">Документы</span><i>›</i>`+
+      ["ОГЭ-12",...st.path].map((p,i)=>`<button type="button" data-crumb="${i}">${esc(p)}</button>`).join("<i>›</i>")+(st.q?`<i>›</i><span style="padding:0 4px;color:#555">Результаты поиска</span>`:"");
+    inp.placeholder="Поиск: "+name;if(document.activeElement!==inp)inp.value=st.q;
+    $(".x",root).classList.toggle("on",!!st.q);
+    // дерево
+    const tr=[];(function w(n,p,lv){tr.push(`<div data-tp="${esc(JSON.stringify(p))}" class="${JSON.stringify(p)===JSON.stringify(st.path)?"on":""}" style="padding-left:${8+lv*14}px">📁 ${esc(n.name)}</div>`);n.kids.filter(k=>k.dir).forEach(k=>w(k,[...p,k.name],lv+1));})(FS,[],0);
+    $(".ex-tree",root).innerHTML=`<div style="color:#666;cursor:default">💻 Этот компьютер</div><div style="color:#666;cursor:default;padding-left:22px">📁 Документы</div>`+tr.map(x=>x.replace(/padding-left:(\d+)px/,(m,v)=>`padding-left:${+v+28}px`)).join("");
+    // список
+    items=sortItems(collect());
+    const ar=k=>st.sort.k===k?(st.sort.d>0?" ▴":" ▾"):"";
+    const cols=st.q?[["name","Имя"],["rel","Папка"],["type","Тип","ctype"],["size","Размер","r"]]:[["name","Имя"],["date","Дата изменения","cdate"],["type","Тип","ctype"],["size","Размер","r"]];
+    let h=st.q?`<div class="ex-cap">Результаты поиска в «${esc(name)}» и во всех вложенных папках</div>`:"";
+    h+=`<table><thead><tr>${cols.map(c=>`<th data-s="${c[0]}" class="${c[2]||""}">${c[1]}${ar(c[0])}</th>`).join("")}</tr></thead><tbody>`+
+      items.map((x,i)=>{const it=x.it,sel=st.sel.has(i);
+        const cells=cols.map(c=>{const cl=c[2]||"";
+          if(c[0]==="name")return `<td>${it.dir?"📁":it.icon} ${esc(it.name)}</td>`;
+          if(c[0]==="rel")return `<td class="mut">${esc(["ОГЭ-12",...st.path].slice(-1)[0]+(x.rel?"\\"+x.rel:""))}</td>`;
+          if(c[0]==="date")return `<td class="mut ${cl}">${it.dir?"":fdate(it.date)}</td>`;
+          if(c[0]==="type")return `<td class="mut ${cl}">${it.dir?"Папка с файлами":it.type}</td>`;
+          return `<td class="mut r">${it.dir?"":kb(it.bytes)}</td>`;}).join("");
+        return `<tr class="it ${sel?"sel":""}" data-i="${i}">${cells}</tr>`;}).join("")+"</tbody></table>";
+    if(!items.length)h+=`<div class="empty">${st.q?"Нет элементов, удовлетворяющих условиям поиска.":"Эта папка пуста."}</div>`;
+    main.innerHTML=h;
+    status();
+  }
+  function status(){
+    $$("tr.it",main).forEach(tr=>tr.classList.toggle("sel",st.sel.has(+tr.dataset.i)));
+    const sel=[...st.sel].map(i=>items[i]).filter(Boolean),files=sel.filter(x=>!x.it.dir),tot=files.reduce((s,x)=>s+x.it.bytes,0);
+    $(".ex-status",root).innerHTML=`<span>Элементов: ${items.length}</span>`+(sel.length?`<span>${sel.length===1?"Выбран 1 элемент":"Выбрано элементов: "+sel.length}${files.length?": "+fmtSize(tot):""}</span>`:"");
+    $('[data-a="props"]',root).disabled=!sel.length;$('[data-a="all"]',root).disabled=!items.length;
+  }
+  function go(p,keepFwd){if(JSON.stringify(p)===JSON.stringify(st.path)&&!st.q)return;st.back.push({path:st.path,q:st.q});if(!keepFwd)st.fwd=[];st.path=p;st.q="";inp.value="";st.sel.clear();modal.classList.remove("on");draw();}
+  function openItem(x){if(x.it.dir)go([...st.path,...(x.rel?x.rel.split("\\"):[]),x.it.name]);else props();}
+  function props(){
+    const sel=[...st.sel].map(i=>items[i]).filter(Boolean);if(!sel.length)return;
+    let nm,rows;
+    if(sel.length===1&&!sel[0].it.dir){const it=sel[0].it,loc="C:\\Документы\\"+["ОГЭ-12",...st.path].join("\\")+(sel[0].rel?"\\"+sel[0].rel:"");
+      nm=`<span>${it.icon}</span>${esc(it.name)}`;rows=[["Тип файла:",it.type+" (."+it.ext+")"],["Расположение:",esc(loc)],["Размер:",`${fmtSize(it.bytes)} (${nf(it.bytes)} байт)`],["Изменён:",fdate(it.date)]];}
+    else{let f=0,d=0,b=0;const add=it=>{if(it.dir){d++;it.kids.forEach(add);}else{f++;b+=it.bytes;}};sel.forEach(x=>add(x.it));
+      nm=sel.length===1?`<span>📁</span>${esc(sel[0].it.name)}`:`<span>🗂️</span>${sel.length} элем.`;
+      rows=[["Содержит:",`Файлов: ${f}; папок: ${d}`],["Размер:",`${fmtSize(b)} (${nf(b)} байт)`]];}
+    modal.innerHTML=`<div class="ex-dlg"><div class="h">Свойства<button type="button" class="cl">✕</button></div><div class="b"><div class="nm">${nm}</div><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div><div class="f"><button type="button" class="cl">ОК</button></div></div>`;
+    modal.classList.add("on");$$(".cl",modal).forEach(b=>b.onclick=()=>modal.classList.remove("on"));
+  }
+  root.addEventListener("click",e=>{
+    const a=e.target.closest("[data-a]");
+    if(a&&!a.disabled){const t=a.dataset.a;
+      if(t==="back"&&st.back.length){st.fwd.push({path:st.path,q:st.q});const s=st.back.pop();st.path=s.path;st.q=s.q;inp.value=s.q;st.sel.clear();draw();}
+      if(t==="fwd"&&st.fwd.length){st.back.push({path:st.path,q:st.q});const s=st.fwd.pop();st.path=s.path;st.q=s.q;inp.value=s.q;st.sel.clear();draw();}
+      if(t==="up")go(st.path.slice(0,-1));
+      if(t==="all"){items.forEach((x,i)=>st.sel.add(i));status();}
+      if(t==="props")props();
+      return;}
+    const cr=e.target.closest("[data-crumb]");if(cr){go(st.path.slice(0,+cr.dataset.crumb));return;}
+    const tp=e.target.closest("[data-tp]");if(tp){go(JSON.parse(tp.dataset.tp));return;}
+    const th=e.target.closest("th[data-s]");if(th){const k=th.dataset.s;st.sort=st.sort.k===k?{k,d:-st.sort.d}:{k,d:k==="size"||k==="date"?-1:1};st.sel.clear();draw();return;}
+    const tr=e.target.closest("tr.it");
+    if(tr){const i=+tr.dataset.i;if(e.ctrlKey||e.metaKey){st.sel.has(i)?st.sel.delete(i):st.sel.add(i);}else{st.sel.clear();st.sel.add(i);}status();main.focus({preventScroll:true});return;}
+    if(e.target.closest(".ex-main")&&!e.target.closest("tr")){st.sel.clear();status();}
+  });
+  root.addEventListener("dblclick",e=>{const tr=e.target.closest("tr.it");if(tr){const x=items[+tr.dataset.i];if(x)openItem(x);}});
+  let tmr;inp.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>{st.q=inp.value.trim();st.sel.clear();draw();},250);});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(tmr);st.q=inp.value.trim();st.sel.clear();draw();}if(e.key==="Escape"){inp.value="";st.q="";draw();}});
+  $(".x",root).onclick=()=>{inp.value="";st.q="";st.sel.clear();draw();};
+  main.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="a"||e.key==="ф"||e.code==="KeyA")){e.preventDefault();items.forEach((x,i)=>st.sel.add(i));status();}
+    if(e.key==="Enter"&&st.sel.size===1){e.preventDefault();openItem(items[[...st.sel][0]]);}});
+  draw();
+  return {go(p){st.back=[];st.fwd=[];st.path=p;st.q="";inp.value="";st.sel.clear();modal.classList.remove("on");draw();},
+          search(q){st.q=q;inp.value=q;st.sel.clear();draw();},
+          reset(){st.back=[];st.fwd=[];st.path=[];st.q="";inp.value="";st.sel.clear();st.sort={k:"name",d:1};modal.classList.remove("on");draw();}};
+}
+
+/* ===== Задачи для тренажёра (ответы считаются по данным, поиск — как в Windows) ===== */
+const cnt=(p,q)=>{let n=0;(function w(nd){nd.kids.forEach(k=>{if(winMatch(q,k.name))n++;if(k.dir)w(k);});})(nodeAt(p));return n;};
+const pdfs=filesUnder(["Наука"]).filter(f=>winMatch("*.pdf",f.name)),maxPdf=pdfs.reduce((a,b)=>b.bytes>a.bytes?b:a);
+function EXQ(ex){
+  const A0=cnt(["Проза"],"*.txt"),A1=cnt(["Поэзия"],"*.htm"),A2s=cnt(["Поэзия"],'"s*.htm"'),A2n=cnt(["Поэзия"],"s*.htm"),A4s=cnt([],'"*.doc"'),A4n=cnt([],"*.doc");
+  const show=(p,q)=>()=>{ex.go(p);setTimeout(()=>ex.search(q),500);};
+  return [
+  {tab:"Пример",lvl:"разбор",q:"Сколько файлов с расширением <b>.txt</b> содержится в подкаталогах каталога <b>Проза</b>?",num:A0,
+   hint:"Откройте папку Проза (двойной щелчок), в поле поиска введите *.txt.",
+   sol:`Проза → поиск <b>*.txt</b> → внизу «Элементов: ${A0}». Попали и файлы из Чехов\\Рассказы — поиск заходит во все вложенные папки.`,act:show(["Проза"],"*.txt")},
+  {tab:"1",lvl:"маска *",q:"Сколько файлов с расширением <b>.htm</b> содержится в подкаталогах каталога <b>Поэзия</b>?",num:A1,
+   hint:"Зайдите в Поэзию и введите маску для расширения .htm.",sol:`Поэзия → <b>*.htm</b> → ${A1}.`,act:show(["Поэзия"],"*.htm")},
+  {tab:"2",lvl:"строгая маска",q:"Сколько файлов с расширением <b>.htm</b>, имя которых <b>начинается</b> с буквы <b>s</b>, в подкаталогах каталога <b>Поэзия</b>?",num:A2s,
+   hint:"Попробуйте s*.htm — и посмотрите внимательно на найденные имена. Все ли начинаются с s? Что поможет сделать маску строгой?",
+   sol:`Без кавычек <b>s*.htm</b> найдёт ${A2n}: туда попадут и имена, где s в середине (pismo.htm). Строгая маска <b>"s*.htm"</b> → <b>${A2s}</b>.`,act:show(["Поэзия"],'"s*.htm"')},
+  {tab:"3",lvl:"размер",q:"Определите размер <b>самого большого</b> файла с расширением <b>.pdf</b> в подкаталогах каталога <b>Наука</b>. Ответ — в байтах.",num:maxPdf.bytes,
+   hint:"Найдите *.pdf, нажмите на заголовок «Размер», выделите верхний файл и откройте «ⓘ Свойства».",
+   sol:`Наука → <b>*.pdf</b> → сортировка по размеру → ${esc(maxPdf.name)} → Свойства: <b>${nf(maxPdf.bytes)}</b> байт.`,act:show(["Наука"],"*.pdf")},
+  {tab:"⭐",lvl:"ловушка doc/docx",q:"Сколько файлов с расширением <b>.doc</b> (именно .doc, не .docx) во всех подкаталогах каталога <b>ОГЭ-12</b>?",num:A4s,
+   hint:"Маска *.doc без кавычек найдёт и .docx. Как это исправить?",
+   sol:`<b>*.doc</b> без кавычек → ${A4n} (вместе с .docx). Строгая маска <b>"*.doc"</b> → <b>${A4s}</b>.`,act:show([],'"*.doc"')}
+];}
+
+function Quiz(root,qs,opt){
+  opt=opt||{};let cur=0;const ans={};
+  const isOk=(q,v)=>{const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return n===q.num;};
+  function draw(){
+    if(opt.list){
+      root.innerHTML=qs.map((q,i)=>{const v=ans[i]||{};return `<div class="qi ${v.checked?(v.ok?"ok":"no"):""}"><span class="lvl">${q.lvl}</span><div class="qq">${i?i+". ":""}${q.q}</div>
+        <div class="ar2"><input type="text" inputmode="numeric" data-i="${i}" value="${esc(v.v||"")}" placeholder="Ответ"><button type="button" class="go" data-i="${i}">Проверить</button></div>
+        <div class="fb ${v.checked?(v.ok?"ok":"no"):""}">${v.checked?(v.ok?"✓ Верно!":"✗ Пока неверно — попробуй ещё раз"):""}</div>
+        <div class="more"><button type="button" data-h="${i}">Подсказка</button>${i===0?`<button type="button" data-s="${i}">Решение</button>`:""}</div><div class="hint" id="h${i}">${q.hint}</div>${i===0?`<div class="hint" id="s${i}">${q.sol}</div>`:""}</div>`;}).join("");
+      $$("input",root).forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.i;ans[i]={v:inp.value};};inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check(+inp.dataset.i);}};});
+      $$(".go",root).forEach(b=>b.onclick=()=>check(+b.dataset.i));
+      $$("[data-h]",root).forEach(b=>b.onclick=()=>$("#h"+b.dataset.h,root).classList.toggle("on"));
+      $$("[data-s]",root).forEach(b=>b.onclick=()=>$("#s"+b.dataset.s,root).classList.toggle("on"));
+      return;}
+    const q=qs[cur],v=ans[cur]||{};
+    root.innerHTML=`<div class="qt">${qs.map((x,i)=>`<button type="button" data-q="${i}" class="${i===cur?"on":""} ${(ans[i]||{}).ok?"ok":""}">${x.tab}</button>`).join("")}</div>
+      <span class="lvl">${q.lvl}</span><div class="qq">${q.q}</div>
+      <div class="ar2"><input type="text" inputmode="numeric" value="${esc(v.v||"")}" placeholder="Ответ"><button type="button" class="go">Проверить</button></div>
+      <div class="fb ${v.checked?(v.ok?"ok":"no"):""}">${v.checked?(v.ok?"✓ Верно!":"✗ Неверно, проверьте ещё раз"):""}</div>
+      <div class="more"><button type="button" class="bh">Подсказка</button><button type="button" class="bs">Решение</button><button type="button" class="ba">Показать в Проводнике</button></div>
+      <div class="hint hh">${q.hint}</div><div class="hint hs">${q.sol}</div>`;
+    $$(".qt button",root).forEach(b=>b.onclick=()=>{cur=+b.dataset.q;draw();});
+    const inp=$("input",root);inp.oninput=()=>{ans[cur]={v:inp.value};};
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check(cur);}};
+    $(".go",root).onclick=()=>check(cur);
+    $(".bh",root).onclick=()=>$(".hh",root).classList.toggle("on");
+    $(".bs",root).onclick=()=>$(".hs",root).classList.toggle("on");
+    $(".ba",root).onclick=q.act;
+  }
+  function check(i){const inp=opt.list?$(`input[data-i="${i}"]`,root):$("input",root);ans[i]={v:inp.value,checked:true,ok:isOk(qs[i],inp.value)};draw();}
+  draw();
+}
+const exL=Explorer($("#exLesson"));Quiz($("#qzEx"),EXQ(exL));
+const exP=Explorer($("#exPage"));Quiz($("#qzPage"),EXQ(exP),{list:true});
+$("#sEx").addEventListener("enter",e=>{if(!e.detail.all)exL.reset();});
+
+/* ===== прочие интерактивы ===== */
+if(CONFIG.practiceUrl)$("#practiceBox").innerHTML=`<a class="btn-o" style="font-size:24px;padding:14px 26px;text-decoration:none;background:#1d2346" href="${esc(CONFIG.practiceUrl)}" target="_blank" rel="noopener">💻 Открыть практику →</a>`;
+else $("#practiceBox").innerHTML=`<div class="rule" style="display:inline-block;font-size:24px">🔗 Ссылка — в Umaclass</div>`;
+$$(".wc").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+$$(".fc").forEach(b=>b.onclick=()=>{b.classList.remove("yes","no");b.classList.add(b.dataset.y==="1"?"yes":"no");});
+$$("[data-hl]").forEach(b=>b.onclick=()=>{
+  const t=$("#tStruct"),m=b.dataset.hl;$$("td,th,tr",t).forEach(e=>e.classList.remove("hl","key"));
+  $$("[data-hl]").forEach(x=>x.classList.toggle("on",x===b&&!!m));
+  if(m==="field")$$("tr",t).forEach(r=>r.children[3].classList.add("hl"));
+  if(m==="rec")t.tBodies[0].rows[1].classList.add("hl");
+  if(m==="key")$$("tr",t).forEach(r=>r.children[0].classList.add("key"));
+});
+$$(".timer").forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;
+  const show=()=>{t.lastChild.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");};
+  t.append(document.createTextNode(""));show();
+  t.onclick=e=>{e.stopPropagation();if(iv){clearInterval(iv);iv=null;t.classList.remove("run");return;}
+    if(left<=0){left=total;t.classList.remove("done");}
+    t.classList.add("run");iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);iv=null;t.classList.remove("run");t.classList.add("done");}},1000);};});
+
+/* ===== Навигация презентации ===== */
+const deck=$("#deck"),slides=$$(".slide"),bar=$("#bar"),notes=$("#notes");let cur=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);deck.style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();
+const stages=JSON.parse($("#stages").textContent);
+const stEls=stages.map((s,i)=>{const d=document.createElement("div");d.className="st";d.textContent=({"Задание 12 ОГЭ":"Задание 12"})[s[0]]||s[0];d.title=s[0]+" — "+s[1]+" мин";
+  d.onclick=()=>{const k=slides.findIndex(x=>+x.dataset.stage===i+1);if(k>=0)go(k,"all");};return d;});
+const mk=(t,f,ti)=>{const b=document.createElement("button");b.className="nb";b.textContent=t;b.onclick=f;if(ti)b.title=ti;return b;};
+const cntEl=document.createElement("div");cntEl.className="cnt";
+bar.append(mk("‹",()=>prev()),...stEls,cntEl,mk("✎",()=>notes.classList.toggle("on"),"Заметки учителю (N)"),mk("🔍",()=>{location.hash="trenazher";},"Тренажёр для учеников"),mk("›",()=>next()));
+function go(k,mode){
+  slides[cur].classList.remove("active");cur=Math.max(0,Math.min(slides.length-1,k));
+  const s=slides[cur];s.classList.add("active");
+  $$(".step,.ans",s).forEach(e=>e.classList.toggle("shown",mode==="all"));
+  s.dispatchEvent(new CustomEvent("enter",{detail:{all:mode==="all"}}));
+  const stg=+s.dataset.stage;stEls.forEach((e,i)=>{e.classList.toggle("cur",i+1===stg);e.classList.toggle("done",i+1<stg);});
+  cntEl.textContent=(cur+1)+" / "+slides.length;
+  notes.innerHTML="<b>Учителю:</b> "+(s.dataset.note||"—");
+  if(!isTr()){try{history.replaceState(null,"","#"+(cur+1));}catch(e){}}
+}
+function next(){const s=slides[cur],h=s.querySelector(".step:not(.shown),.ans:not(.shown)");
+  if(h){h.classList.add("shown");h.dispatchEvent(new Event("reveal",{bubbles:true}));return;}
+  if(cur<slides.length-1)go(cur+1);}
+function prev(){if(cur>0)go(cur-1,"all");}
+addEventListener("keydown",e=>{
+  if(isTr())return;
+  if(e.target.closest&&e.target.closest("input,select,textarea,.ex"))return;
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();next();}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();prev();}
+  else if("fFаА".includes(e.key)&&e.key.length===1){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
+  else if("nNтТ".includes(e.key)&&e.key.length===1){notes.classList.toggle("on");}
+  else if(e.key==="Home"){go(0);}
+});
+document.addEventListener("click",e=>{const a=e.target.closest(".ans");if(a)a.classList.add("shown");});
+$("#toLesson").onclick=()=>{location.hash="1";};
+
+function isTr(){return location.hash==="#trenazher";}
+function route(){
+  const tr=isTr();document.body.classList.toggle("trmode",tr);document.body.classList.toggle("deckmode",!tr);
+  if(tr){scrollTo(0,0);}else{const n=parseInt(location.hash.slice(1));if(n&&n-1!==cur)go(n-1);fit();}
+}
+addEventListener("hashchange",route);
+go((parseInt(location.hash.slice(1))||1)-1);route();
+</script>
+</body>
+</html>
