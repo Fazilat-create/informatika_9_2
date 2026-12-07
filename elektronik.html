@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практическая работа · Электронные таблицы · ОГЭ, задание 14</title>
+<meta name="theme-color" content="#f58a27">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;background:#FBF7F2;color:#2B2440;font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.2}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(21px,3.6vw,27px)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:#FBF7F2;border-bottom:1px solid #ECE4DA}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.tl{font-weight:800;color:#e8741a}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps button{border:2px solid #ECE4DA;background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;color:#5D5672;white-space:nowrap}
+.steps button.on{background:#f58a27;border-color:#f58a27;color:#fff}
+@media (max-width:560px){.tl{display:none}.steps{margin-left:0}}
+main{padding:22px 0 60px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:800;color:#C9482A;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.eyebrow span{color:#5D5672;background:#fff;border:1.5px solid #ECE4DA;border-radius:999px;padding:2px 10px;text-transform:none;letter-spacing:0}
+.lead{font-size:18px;color:#5D5672;margin-top:8px}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(60,40,120,.08);padding:20px;margin-top:18px}
+.card.soft{background:#fce3c6;box-shadow:none}
+.card.amber{background:#FFF4D1;box-shadow:none}
+.bn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:15px;margin-right:10px;vertical-align:2px}
+label.f{display:block}
+label.f>span{display:block;font-weight:800;margin-bottom:5px}
+input[type=text]{width:100%;border:2px solid #ECE4DA;background:#fff;border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
+input[type=text]:focus{border-color:#f58a27;box-shadow:0 0 0 4px #fce3c6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.g2{grid-template-columns:1fr}}
+.small{font-size:14px;color:#5D5672}
+
+/* ===== Имитация Calc/Excel ===== */
+.calc{margin-top:14px;border:1.5px solid #c9cfd6;border-radius:12px;overflow:hidden;background:#fff;font-size:14px;box-shadow:0 8px 24px rgba(40,30,20,.10);position:relative}
+.calc .menubar{display:flex;gap:2px;background:#e8741a;color:#fff;padding:4px 8px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.calc .menubar span{padding:3px 8px;border-radius:6px;cursor:default}
+.calc .menubar span:hover{background:rgba(255,255,255,.15)}
+.calc .fbar{display:flex;align-items:center;border-bottom:1.5px solid #c9cfd6;background:#f3f5f7}
+.calc .addr{width:78px;text-align:center;font-weight:800;color:#2b3640;border-right:1.5px solid #c9cfd6;padding:8px 4px;font-family:ui-monospace,Consolas,monospace}
+.calc .fx{padding:0 8px;font-style:italic;font-weight:800;color:#8a6a4a;font-family:Georgia,serif}
+.calc .fin{flex:1;border:none;background:#fff;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:15px;outline:none;min-width:0}
+.calc .fin:read-only{background:#f9fafb;color:#6b7680}
+.calc .fok{border:none;background:#f58a27;color:#fff;font-weight:800;padding:8px 14px}
+.calc .ferr{background:#fde0db;color:#8a2a1a;font-weight:700;padding:6px 10px;display:none;font-size:13px}
+.calc .ferr.on{display:block}
+.calc .grid{overflow:auto;max-height:400px;position:relative}
+.calc table{border-collapse:collapse;width:100%}
+.calc th{background:#eef1f4;color:#4a5560;font-weight:700;border:1px solid #d9dee3;padding:3px 6px;text-align:center;position:sticky;top:0;z-index:3;font-size:13px;min-width:64px}
+.calc th.rn{position:sticky;left:0;z-index:4;width:38px;min-width:38px}
+.calc td{border:1px solid #e3e7eb;padding:3px 6px;white-space:nowrap;cursor:cell;min-width:64px}
+.calc td.rn{background:#eef1f4;color:#4a5560;text-align:center;font-weight:700;position:sticky;left:0;z-index:2;cursor:default;font-size:13px;min-width:38px}
+.calc td.hd{font-weight:800;background:#fafbfc;color:#2B2440}
+.calc td.n{text-align:right}
+.calc td.ans{background:#fff7e0}
+.calc td.ans.ok{background:#e3f2e8;color:#1d6f42;font-weight:800}
+.calc td.ans.err{color:#b23c2c;font-weight:800}
+.calc td.sel{outline:2.5px solid #f58a27;outline-offset:-2px;background:#fce3c6}
+.calc td.rng{background:#fce3c6!important}
+.calc td.frm{background:#FFF4D1;color:#8a5a00;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.calc td.edit{background:#FFF4D1;box-shadow:inset 0 0 0 1.5px #f5d78a}
+.calc td.edit:hover{background:#ffecb3}
+.calc .status{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#f58a27;color:#fff;padding:6px 12px;font-weight:700;font-size:13px}
+.calc .status b{font-size:15px}
+
+/* Панель фильтров */
+.calc .filter-bar{display:flex;gap:10px;align-items:center;padding:6px 12px;background:#f3f5f7;border-bottom:1px solid #c9cfd6;flex-wrap:wrap;font-size:13px}
+.calc .filter-bar label{display:flex;align-items:center;gap:4px;font-weight:700;color:#4a5560}
+.calc .filter-bar select{padding:3px 6px;border-radius:6px;border:1px solid #c9cfd6;outline:none;font-size:13px}
+.calc .filter-bar .clr{background:#fff;border:1px solid #c9cfd6;border-radius:6px;padding:3px 10px;font-weight:800;color:#C9482A;cursor:pointer}
+.calc .filter-bar .res{margin-left:auto;font-weight:800;color:#1d6f42}
+
+/* задания */
+.task{border:2px solid #ECE4DA;border-radius:16px;padding:14px;margin-top:14px}
+.task.ok{border-color:#7cc36a;background:#F4FCF9}
+.task.no{border-color:#e59a88;background:#FFF8F5}
+.task .q{font-weight:800}
+.lvl{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:#e6f0fa;color:#2f5f9e;margin-bottom:6px}
+.lvl.ege{background:#1d2346;color:#fff}
+.ar{display:flex;gap:8px;margin-top:10px}
+.ar input{flex:1}
+.go{border:none;border-radius:12px;padding:8px 16px;font-weight:800;background:#f58a27;color:#fff;white-space:nowrap}
+.fb{margin-top:6px;font-weight:800;min-height:1.3em}
+.fb.ok{color:#1F9E85}.fb.no{color:#C9482A}
+.lnk{border:none;background:none;color:#2f5f9e;font-weight:800;text-decoration:underline;padding:2px 0;margin-right:12px}
+.hint{margin-top:6px;background:#fff3c4;border-radius:12px;padding:8px 12px;display:none;line-height:1.35}
+.hint.on{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{border:2px solid #ECE4DA;background:#fff;border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.opts button:disabled{cursor:default}
+.opts button.pick-ok{background:#1F9E85;border-color:#1F9E85;color:#fff}
+.opts button.pick-no{background:#C9482A;border-color:#C9482A;color:#fff}
+.opts button.right{border-color:#1F9E85;color:#1F9E85}
+.why{margin-top:6px;font-size:15px;color:#5D5672;display:none}
+.task.ok .why,.task.no .why{display:block}
+
+/* диаграмма */
+.chartbox{background:#fff;border:2px solid #f6d3b2;border-radius:12px;padding:8px;margin-top:12px;max-width:620px}
+svg.chart{display:block;width:100%;height:auto}
+.chart .ax{stroke:#bfa98f;stroke-width:1.5}
+.chart .gl{stroke:#f3e3cf;stroke-width:1}
+.chart .bar{fill:#f58a27}
+.chart .bar.hl{fill:#1d2346}
+.chart .lb{font:700 12px "Nunito",sans-serif;fill:#5D5672;text-anchor:middle}
+.chart .vl{font:700 11px "Nunito",sans-serif;fill:#2B2440;text-anchor:middle}
+.chart .ttl{font:800 13px "Nunito",sans-serif;fill:#2B2440;text-anchor:middle}
+
+/* отправка */
+.status2{font-weight:700;font-size:15px}
+.status2.okk{color:#1F9E85}.status2.warn{color:#C9482A}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:13px 22px;font-weight:800;font-size:16px;min-height:50px}
+.btn.big{background:#1d2346;color:#fff;font-size:18px}
+.btn.ghost{background:#fff;color:#5D5672;border:2px solid #ECE4DA}
+.btn.mint{background:#1F9E85;color:#fff}
+.btn.coral{background:#C9482A;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.howto{counter-reset:s;list-style:none;display:grid;gap:8px;margin-top:12px}
+.howto li{position:relative;padding:10px 12px 10px 48px;background:#fff;border-radius:12px}
+.howto li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+details{margin-top:12px;background:#fff;border-radius:14px;padding:0 14px}
+summary{cursor:pointer;font-weight:800;padding:12px 0}
+pre{white-space:pre-wrap;font-family:inherit;font-size:14px;padding-bottom:12px}
+textarea{width:100%;border:2px solid #ECE4DA;border-radius:12px;padding:10px;font-size:14px}
+.reset{background:none;border:0;color:#5D5672;text-decoration:underline;font-size:14px;margin-top:22px}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.confirm.show{display:flex}
+.confirm button{border:0;border-radius:10px;padding:8px 14px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#1d2346;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.part{display:none}
+.part.on{display:block}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.formula-ref{background:#FFF4D1;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px;line-height:1.6}
+.formula-ref code{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:#b35c00;background:#fff;border-radius:6px;padding:0 5px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="tl">📊 Информатика · 9 класс</span>
+  <div class="steps"><button type="button" data-part="1">1 · Заполнение по тексту</button><button type="button" data-part="2">2 · Только функции</button><button type="button" data-part="3">3 · Задание ОГЭ</button></div></div></header>
+<main class="wrap">
+
+<!-- ===== ЧАСТЬ 1 ===== -->
+<section class="part" id="part1">
+  <div class="eyebrow">Практическая работа · часть 1 из 3 <span>около 10 минут</span></div>
+  <h1>Заполнение таблицы по тексту</h1>
+  <p class="lead">Прочитай текст и заполни <b>жёлтые ячейки</b> таблицы. Кликни по ячейке и введи значение.</p>
+
+  <div class="card">
+    <div class="g2">
+      <label class="f"><span>Фамилия и имя</span><input type="text" data-k="name" placeholder="Иванов Иван" autocomplete="name"></label>
+      <label class="f"><span>Класс</span><input type="text" data-k="cls" placeholder="9 А"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="bn">1</span>Внимание, текст!</h2>
+    <div class="formula-ref" style="font-size:16px;line-height:1.7">
+      В 9 классе проходила олимпиада по информатике. Известно, что:<br>
+      • <b>Иванов</b> набрал 80 баллов и учится в <b>9А</b> классе.<br>
+      • <b>Петрова</b> учится в <b>9Б</b> и набрала на 15 баллов меньше Иванова.<br>
+      • <b>Сидоров</b> набрал максимальный балл — <b>95</b>, он из <b>9А</b>.<br>
+      • <b>Смирнова</b> набрала ровно <b>60</b> баллов (это ровно порог для «зачёта»), она из <b>9В</b>.<br>
+      • <b>Козлов</b> учится в <b>9Б</b> и набрал на 10 баллов меньше Смирновой.<br>
+      • <b>Морозов</b> набрал 45 баллов и учится в <b>9А</b>.<br>
+      <b>Задание:</b> в столбец «Статус» нужно вписать «Зачёт», если баллы ≥ 60, иначе — «Доработка».
+    </div>
+    <div class="calc" id="calc1"></div>
+    <div class="actions"><button type="button" class="btn big" id="chk1">Проверить таблицу</button></div>
+    <div class="fb" id="fb1"></div>
+  </div>
+
+  <div class="next" style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap"><span></span><button class="btn big" type="button" data-go="2">Далее: только функции →</button></div>
+</section>
+
+<!-- ===== ЧАСТЬ 2 ===== -->
+<section class="part" id="part2">
+  <div class="eyebrow">Практическая работа · часть 2 из 3 <span>около 10 минут</span></div>
+  <h1>Работа с функциями: СРЗНАЧ, МАКС, МИН, СУММ</h1>
+  <p class="lead">В таблицу уже внесены данные о температуре. Твоя задача — вписать в <b>жёлтые ячейки</b> только те формулы, которые указаны в задании.</p>
+
+  <div class="card">
+    <h2><span class="bn">2</span>Впиши формулы</h2>
+    <p style="margin-top:8px">Дана таблица дневной температуры за неделю. В ячейки E2–E5 нужно вписать формулы.</p>
+    <div class="calc" id="calc2"></div>
+    <div class="formula-ref">
+      <b>Используй только эти функции:</b><br>
+      <code>СРЗНАЧ</code> — среднее значение диапазона<br>
+      <code>МАКС</code> — максимальное значение<br>
+      <code>МИН</code> — минимальное значение<br>
+      <code>СУММ</code> — сумма всех чисел<br>
+      <br><b>Пример:</b> <code>=СРЗНАЧ(B2:B8)</code>
+    </div>
+    <div class="actions"><button type="button" class="btn big" id="chk2">Проверить формулы</button></div>
+    <div class="fb" id="fb2"></div>
+  </div>
+
+  <div class="next" style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn ghost" type="button" data-go="1">← Назад</button><button class="btn big" type="button" data-go="3">Далее: задание ОГЭ →</button></div>
+</section>
+
+<!-- ===== ЧАСТЬ 3 ===== -->
+<section class="part" id="part3">
+  <div class="eyebrow">Практическая работа · часть 3 из 3 <span>около 15 минут</span></div>
+  <h1>Задание ОГЭ: тестирование учеников</h1>
+  <p class="lead">В электронную таблицу занесли данные о тестировании учеников. Ниже приведена таблица (1000 строк).</p>
+
+  <div class="card">
+    <h2><span class="bn">3</span>Условие задачи</h2>
+    <div class="formula-ref" style="font-size:16px;line-height:1.7">
+      В столбце A записан округ, в котором учится ученик; в столбце B — фамилия; в столбце C — любимый предмет; в столбце D — тестовый балл. Всего в электронную таблицу были занесены данные по 1000 ученикам.<br><br>
+      <b>Выполни задание:</b><br>
+      1. Сколько учеников в Южном округе (Ю) выбрали в качестве любимого предмета <b>английский язык</b>? Ответ на этот вопрос запиши в ячейку <b>H2</b> таблицы.<br>
+      2. Каков средний тестовый балл у учеников Юго-Восточного округа (ЮВ)? Ответ на этот вопрос запиши в ячейку <b>H3</b> таблицы с точностью не менее двух знаков после запятой.
+    </div>
+    <p class="small" style="margin-top:10px">💡 <b>Подсказка:</b> Используй панель фильтров над таблицей, чтобы отобрать нужные строки.</p>
+    <div class="calc" id="calc3"></div>
+    <div class="actions"><button type="button" class="btn big" id="chk3">Проверить ответы</button></div>
+    <div class="fb" id="fb3"></div>
+  </div>
+
+  <div class="card soft">
+    <h2><span class="bn">4</span>Сдай работу</h2>
+    <p class="status2" id="status" style="margin-top:10px"></p>
+    <ol class="howto">
+      <li>Нажми <b>«Скопировать ответ»</b>.</li>
+      <li>Открой задание в Umaclass и вставь текст в поле ответа: долгое нажатие → «Вставить» или Ctrl + V.</li>
+    </ol>
+    <div class="actions">
+      <button class="btn mint" id="copyrep" type="button">Скопировать ответ</button>
+      <a class="btn coral" id="umalink" href="#" target="_blank" rel="noopener" style="display:none">Открыть Umaclass</a>
+    </div>
+    <details><summary>Посмотреть, что отправится</summary><pre id="preview"></pre></details>
+    <label class="f" id="manualWrap" style="display:none;margin-top:12px"><span>Не скопировалось? Выдели текст и скопируй вручную</span><textarea id="manual" readonly style="min-height:180px"></textarea></label>
+  </div>
+
+  <div class="next" style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn ghost" type="button" data-go="2">← Назад</button><span></span></div>
+  <button class="reset" id="reset" type="button">Начать заново (всё стереть)</button>
+  <div class="confirm" id="confirm"><span class="small">Точно стереть все ответы?</span><button id="yesreset" type="button" style="background:#C9482A;color:#fff">Да, стереть</button><button id="noreset" type="button" style="background:#fff">Нет</button></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Настройки для учителя ===== */
+const CONFIG={umaclassUrl:"",storageKey:"pr-9-tables-v5"};
+
+const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const has=v=>String(v??"").trim()!=="";
+const V=(v,d="—")=>has(v)?String(v).trim():d;
+const numOf=v=>{const s=String(v).replace(/\s/g,"").replace(",",".");const n=parseFloat(s);return isNaN(n)?null:n;};
+const near=(a,b,eps=1e-9)=>Math.abs(a-b)<=eps;
+
+/* ===== Движок формул ===== */
+const colIdx=c=>c.split("").reduce((n,ch)=>n*26+(ch.charCodeAt(0)-64),0)-1;
+const idxCol=i=>{let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;};
+
+function Parser(expr,getCell){
+  let pos=0;const s=expr;
+  const eat=sp=>{while(pos<s.length&&sp.includes(s[pos]))pos++;};
+  const peek=()=>{eat(" ");return s[pos];};
+  function parse(){const v=parseExpr();eat(" ");if(pos<s.length)throw new Error("лишние символы: "+s.slice(pos));return v;}
+  function parseExpr(){return parseCmp();}
+  function parseCmp(){let a=parseAdd();eat(" ");
+    const ops=["<=",">=","<>","<",">","="];
+    for(const op of ops){if(s.startsWith(op,pos)){pos+=op.length;const b=parseAdd();
+      const A=typeof a==="number"?a:numOf(a),B=typeof b==="number"?b:numOf(b);
+      if(op==="<=")return A<=B?1:0;if(op===">=")return A>=B?1:0;if(op==="<>")return A!==B?1:0;
+      if(op==="<")return A<B?1:0;if(op===">")return A>B?1:0;return A===B?1:0;}}
+    return a;}
+  function parseAdd(){let a=parseMul();eat(" ");
+    while(pos<s.length&&(s[pos]==="+"||s[pos]==="-")){const op=s[pos++];const b=parseMul();a=op==="+"?num(a)+num(b):num(a)-num(b);eat(" ");}
+    return a;}
+  function parseMul(){let a=parseUnary();eat(" ");
+    while(pos<s.length&&(s[pos]==="*"||s[pos]==="/")){const op=s[pos++];const b=parseUnary();a=op==="*"?num(a)*num(b):(num(b)===0?NaN:num(a)/num(b));eat(" ");}
+    return a;}
+  function parseUnary(){eat(" ");
+    if(s[pos]==="-"){pos++;return -num(parseUnary());}
+    if(s[pos]==="+"){pos++;return num(parseUnary());}
+    return parseAtom();}
+  function parseAtom(){eat(" ");
+    if(pos>=s.length)throw new Error("пусто");
+    if(s[pos]==="("){pos++;const v=parseExpr();eat(" ");if(s[pos]!==")")throw new Error("нет )");pos++;return v;}
+    if(s[pos]==='"'){let str="";pos++;while(pos<s.length&&s[pos]!=='"'){str+=s[pos++];}if(s[pos]!=='"')throw new Error("нет кавычки");pos++;return str;}
+    if(/[0-9.]/.test(s[pos])){let num="";while(pos<s.length&&/[0-9.]/.test(s[pos]))num+=s[pos++];return parseFloat(num);}
+    if(/[A-Za-zА-Яа-яЁё]/.test(s[pos])){
+      let word="";while(pos<s.length&&/[A-Za-zА-Яа-яЁё0-9_]/.test(s[pos]))word+=s[pos++];
+      eat(" ");
+      if(s[pos]==="("){pos++;const args=[];eat(" ");
+        if(s[pos]!==")"){while(true){args.push(parseExpr());eat(" ");
+          if(s[pos]===","){pos++;continue;}if(s[pos]===";"){pos++;continue;}break;}}
+        if(s[pos]!==")")throw new Error("нет ) в функции "+word);pos++;
+        return callFn(word.toUpperCase(),args);}
+      return getCell(word);}
+    throw new Error("символ "+s[pos]);}
+  function num(v){if(v===""||v===undefined||v===null)return 0;const n=typeof v==="number"?v:numOf(v);if(n===null||isNaN(n))throw new Error("нужно число");return n;}
+  function callFn(name,args){
+    const flat=args.flat?args.flat():args;
+    switch(name){
+      case "СУММ":case "SUM":return flat.reduce((a,b)=>a+num(b),0);
+      case "СРЗНАЧ":case "AVERAGE":return flat.length?flat.reduce((a,b)=>a+num(b),0)/flat.length:0;
+      case "МИН":case "MIN":return Math.min(...flat.map(num));
+      case "МАКС":case "MAX":return Math.max(...flat.map(num));
+      case "СЧЁТ":case "COUNT":return flat.filter(x=>numOf(x)!==null).length;
+      case "СЧЁТЕСЛИ":case "COUNTIF":return countif(args[0],args[1]);
+      case "СУММЕСЛИ":case "SUMIF":return sumif(args[0],args[1],args[2]);
+      case "ЕСЛИ":case "IF":return num(args[0])?args[1]:args[2];
+      case "ОКРУГЛ":case "ROUND":{const d=args[1]!==undefined?num(args[1]):0;return Math.round(num(args[0])*Math.pow(10,d))/Math.pow(10,d);}
+      default:throw new Error("неизвестная функция "+name);}
+  }
+  function testCond(v,cond){
+    if(typeof cond!=="string")return num(v)===num(cond);
+    let c=String(cond).trim();let op="=",arg=c;
+    for(const o of ["<=",">=","<>","<",">","="]){if(c.startsWith(o)){op=o;arg=c.slice(o.length);break;}}
+    const a=numOf(v),b=numOf(arg);
+    if(a!==null&&b!==null){switch(op){case"<=":return a<=b;case">=":return a>=b;case"<>":return a!==b;case"<":return a<b;case">":return a>b;default:return a===b;}}
+    const sv=String(v).toLowerCase(),sa=String(arg).toLowerCase().replace(/^"|"$/g,"");
+    switch(op){case"<>":return sv!==sa;default:return sv===sa;}
+  }
+  function countif(range,cond){if(!Array.isArray(range))throw new Error("СЧЁТЕСЛИ: нужен диапазон");return range.filter(v=>testCond(v,cond)).length;}
+  function sumif(range,cond,sumRange){if(!Array.isArray(range))throw new Error("СУММЕСЛИ: нужен диапазон");
+    const vals=Array.isArray(sumRange)?sumRange:range;let s=0;
+    range.forEach((v,i)=>{if(testCond(v,cond))s+=num(vals[i]);});return s;}
+  return {parse};
+}
+
+/* ===== Универсальный лист Calc ===== */
+function CalcSheet(host,cfg){
+  const state=cfg.state||{cells:{}};
+  const cols=cfg.cols||["A","B","C","D","E","F","G"];
+  const rows=cfg.rows||10;
+  let sel="A1";
+  let filterVals={};
+  
+  host.innerHTML=`<div class="menubar"><span>Файл</span><span>Правка</span><span>Вид</span><span>Вставка</span><span>Формат</span><span>Данные</span><span>Диаграмма</span></div>
+    <div class="filter-bar">
+      <span style="font-weight:800;color:#e8741a">🔍 Фильтры:</span>
+      <label>Округ: <select id="f-dist"><option value="">Все</option></select></label>
+      <label>Предмет: <select id="f-subj"><option value="">Все</option></select></label>
+      <button class="clr" id="f-clr">✕ Сброс</button>
+      <span class="res" id="f-res"></span>
+    </div>
+    <div class="fbar"><span class="addr">A1</span><span class="fx">fx</span><input class="fin" type="text" spellcheck="false" autocomplete="off" placeholder="=…"><button class="fok" type="button">✓</button></div>
+    <div class="ferr"></div>
+    <div class="grid"></div>
+    <div class="status"></div>`;
+  const addr=$(".addr",host),fin=$(".fin",host),ferr=$(".ferr",host),grid=$(".grid",host),statusEl=$(".status",host);
+  
+  // Заполняем выпадающие списки для фильтров, если это 3-е задание
+  if(cfg.isBigTable){
+    const dists=[...new Set(cfg.data.slice(1).map(r=>r[0]))].sort();
+    const subjs=[...new Set(cfg.data.slice(1).map(r=>r[2]))].sort();
+    const sd=$("#f-dist",host), ss=$("#f-subj",host);
+    dists.forEach(d=>sd.innerHTML+=`<option value="${d}">${d}</option>`);
+    subjs.forEach(s=>ss.innerHTML+=`<option value="${s}">${s}</option>`);
+    sd.onchange=ss.onchange=()=>{filterVals={d:sd.value, s:ss.value}; draw();};
+    $("#f-clr",host).onclick=()=>{sd.value="";ss.value="";filterVals={}; draw();};
+  } else {
+    $("#f-dist",host).parentNode.style.display="none";
+    $("#f-subj",host).parentNode.style.display="none";
+    $("#f-clr",host).style.display="none";
+    $(".filter-bar",host).querySelector("span").textContent=""; // Убираем слово Фильтры
+  }
+
+  function getRaw(r){
+    if(cfg.isBigTable){
+      // r - индекс строки в массиве data (0 - заголовок)
+      const row=cfg.data[r];
+      return {A:row[0],B:row[1],C:row[2],D:row[3]};
+    } else {
+      return null;
+    }
+  }
+
+  function raw(c,r){
+    const ref=c+r;
+    if(cfg.isBigTable){
+      if(r>1000)return "";
+      const row=cfg.data[r];
+      if(!row)return "";
+      return row[COLS_MAP[c]] || "";
+    }
+    if(cfg.data&&cfg.data[ref]!==undefined)return cfg.data[ref];
+    const v=state.cells[ref];
+    return v===undefined?"":v;
+  }
+  const COLS_MAP={A:0,B:1,C:2,D:3};
+
+  function value(c,r){
+    if(cfg.isBigTable) return raw(c,r);
+    const ref=c+r;
+    if(cfg.data&&cfg.data[ref]!==undefined)return cfg.data[ref];
+    const rawv=state.cells[ref];
+    if(rawv===undefined||rawv==="")return "";
+    if(String(rawv).startsWith("=")){
+      try{const p=Parser(String(rawv).slice(1),x=>{
+        const m=/^([A-Za-z]+)([0-9]+)$/.exec(x);if(!m)throw new Error("плохая ссылка "+x);
+        return value(m[1].toUpperCase(),+m[2]);
+      });return p.parse();}
+      catch(e){return "#ОШИБКА";}
+    }
+    const n=numOf(rawv);
+    return n===null?rawv:n;
+  }
+
+  function isFormula(c,r){const v=state.cells[c+r];return typeof v==="string"&&v.startsWith("=");}
+  function isEditable(c,r){return cfg.editable&&cfg.editable.includes(c+r);}
+
+  function draw(hl){
+    let filteredIndices=[];
+    if(cfg.isBigTable){
+      for(let r=1;r<cfg.data.length;r++){
+        const row=cfg.data[r];
+        if(filterVals.d && row[0]!==filterVals.d)continue;
+        if(filterVals.s && row[2]!==filterVals.s)continue;
+        filteredIndices.push(r);
+      }
+      if(filteredIndices.length===0)filteredIndices.push(-1); // Пустая таблица
+      $("#f-res",host).textContent=filterVals.d||filterVals.s?`Найдено: ${filteredIndices.length}`:"";
+    } else {
+      for(let r=1;r<=rows;r++)filteredIndices.push(r);
+    }
+
+    let h='<table><thead><tr><th class="rn"></th>'+cols.map(c=>`<th>${c}</th>`).join("")+"</tr></thead><tbody>";
+    h+=`<tr><td class="rn">1</td>`+cols.map(c=>`<td class="hd">${esc(raw(c,1))}</td>`).join("")+"</tr>";
+    
+    for(let i=0;i<filteredIndices.length;i++){
+      const r=filteredIndices[i];
+      if(r===-1){h+=`<tr><td class="rn"></td><td colspan="${cols.length}" style="text-align:center;padding:10px;color:#888">Нет данных</td></tr>`;continue;}
+      const showNum=cfg.isBigTable?r:r;
+      h+=`<tr><td class="rn">${showNum}</td>`;
+      for(const c of cols){
+        const ref=c+r,v=raw(c,r),val=value(c,r),ed=isEditable(c,r),frm=isFormula(c,r);
+        const cls=[typeof val==="number"?"n":"",frm?"frm":"",ed?"edit":"",ref===sel?"sel":"",hl&&hl.includes(ref)?"rng":"",cfg.highlight&&cfg.highlight.includes(ref)?"ans":""].join(" ");
+        h+=`<td class="${cls}" data-c="${ref}">${esc(frm?val:v)}</td>`;
+      }
+      h+="</tr>";
+    }
+    grid.innerHTML=h+"</tbody></table>";
+    $$("td[data-c]",grid).forEach(td=>td.onclick=()=>select(td.dataset.c));
+  }
+
+  function select(ref){
+    sel=ref;addr.textContent=ref;
+    const c=ref[0],r=+ref.slice(1);
+    if(isEditable(c,r)){fin.readOnly=false;fin.value=state.cells[ref]??"";fin.placeholder="значение или =формула";}
+    else{fin.readOnly=true;fin.value=raw(c,r);fin.placeholder="";}
+    ferr.classList.remove("on");
+    let hl=null;
+    if(isFormula(c,r)){try{const s=String(state.cells[ref]).replace(/^=/,"");hl=[];s.replace(/\$?([A-Za-z]+)\$?([0-9]+)/g,(m,c,r)=>{hl.push(c.toUpperCase()+r);return m;});}catch(e){}}
+    draw(hl);
+  }
+  
+  function commit(){
+    const c=sel[0],r=+sel.slice(1);
+    if(!isEditable(c,r))return;
+    const v=fin.value.trim();
+    state.cells[sel]=v;
+    if(v==="")delete state.cells[sel];
+    ferr.classList.remove("on");
+    if(v.startsWith("=")){try{Parser(v.slice(1),x=>{const m=/^([A-Za-z]+)([0-9]+)$/.exec(x);if(!m)throw new Error("плохая ссылка");return value(m[1].toUpperCase(),+m[2]);}).parse();}catch(e){ferr.textContent="⚠️ "+e.message;ferr.classList.add("on");}}
+    cfg.onChange&&cfg.onChange();
+    draw();select(sel);
+  }
+  $(".fok",host).onclick=commit;
+  fin.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();commit();}};
+  draw();
+  return {select,draw,value,raw,state,commit,get sel(){return sel;}};
+}
+
+/* ===== Таблица 1: по тексту ===== */
+const T1_ROWS=["Иванов","Петрова","Сидоров","Смирнова","Козлов","Морозов"];
+let T1_SHEET;
+function renderTable1(){
+  const host=$("#calc1");
+  if(!S.t1)S.t1={cells:{}};
+  const data={A1:"Фамилия",B1:"Класс",C1:"Баллы",D1:"Статус"};
+  T1_ROWS.forEach((r,i)=>{data["A"+(i+2)]=r;});
+  const ed=[];for(let i=2;i<=7;i++){ed.push("B"+i,"C"+i,"D"+i);}
+  T1_SHEET=CalcSheet(host,{cols:["A","B","C","D"],rows:7,data,editable:ed,state:S.t1,
+    onChange:()=>{save();upd();}});
+}
+function checkTable1(){
+  const errs=[];
+  if(T1_SHEET.state.cells["B2"]!=="9А")errs.push("Иванов: класс должен быть 9А");
+  if(numOf(T1_SHEET.value("C",2))!==80)errs.push("Иванов: баллы должны быть 80");
+  if(T1_SHEET.state.cells["D2"]!=="Зачёт")errs.push("Иванов: статус должен быть «Зачёт»");
+  
+  if(T1_SHEET.state.cells["B3"]!=="9Б")errs.push("Петрова: класс должен быть 9Б");
+  if(numOf(T1_SHEET.value("C",3))!==65)errs.push("Петрова: баллы должны быть 65");
+  if(T1_SHEET.state.cells["D3"]!=="Зачёт")errs.push("Петрова: статус должен быть «Зачёт»");
+
+  if(T1_SHEET.state.cells["B4"]!=="9А")errs.push("Сидоров: класс должен быть 9А");
+  if(numOf(T1_SHEET.value("C",4))!==95)errs.push("Сидоров: баллы должны быть 95");
+  if(T1_SHEET.state.cells["D4"]!=="Зачёт")errs.push("Сидоров: статус должен быть «Зачёт»");
+
+  if(T1_SHEET.state.cells["B5"]!=="9В")errs.push("Смирнова: класс должен быть 9В");
+  if(numOf(T1_SHEET.value("C",5))!==60)errs.push("Смирнова: баллы должны быть 60");
+  if(T1_SHEET.state.cells["D5"]!=="Зачёт")errs.push("Смирнова: статус должен быть «Зачёт»");
+
+  if(T1_SHEET.state.cells["B6"]!=="9Б")errs.push("Козлов: класс должен быть 9Б");
+  if(numOf(T1_SHEET.value("C",6))!==50)errs.push("Козлов: баллы должны быть 50");
+  if(T1_SHEET.state.cells["D6"]!=="Доработка")errs.push("Козлов: статус должен быть «Доработка»");
+
+  if(T1_SHEET.state.cells["B7"]!=="9А")errs.push("Морозов: класс должен быть 9А");
+  if(numOf(T1_SHEET.value("C",7))!==45)errs.push("Морозов: баллы должны быть 45");
+  if(T1_SHEET.state.cells["D7"]!=="Доработка")errs.push("Морозов: статус должен быть «Доработка»");
+
+  return errs;
+}
+
+/* ===== Таблица 2: только функции ===== */
+const T2_DATA={
+  A1:"День",B1:"Температура (°C)",
+  A2:"Понедельник",B2:12,
+  A3:"Вторник",B3:14,
+  A4:"Среда",B4:18,
+  A5:"Четверг",B5:20,
+  A6:"Пятница",B6:16,
+  A7:"Суббота",B7:11,
+  A8:"Воскресенье",B8:9,
+  D1:"Итоги:",E1:"",
+  D2:"Средняя t°",E2:"",
+  D3:"Максимальная t°",E3:"",
+  D4:"Минимальная t°",E4:"",
+  D5:"Сумма t°",E5:""
+};
+let T2_SHEET;
+function renderTable2(){
+  const host=$("#calc2");
+  if(!S.t2)S.t2={cells:{}};
+  const ed=["E2","E3","E4","E5"];
+  T2_SHEET=CalcSheet(host,{cols:["A","B","C","D","E"],rows:8,data:T2_DATA,editable:ed,state:S.t2,
+    onChange:()=>{save();upd();}});
+}
+function checkTable2(){
+  const errs=[];
+  const val=(c,r)=>T2_SHEET.value(c,r);
+  
+  const avg=(12+14+18+20+16+11+9)/7;
+  if(!near(Number(val("E",2)),avg))errs.push(`E2 (Средняя t°): получилось ${val("E",2)}, ожидалось ${Math.round(avg*100)/100}`);
+  
+  const max=20;
+  if(Number(val("E",3))!==max)errs.push(`E3 (Максимальная t°): получилось ${val("E",3)}, ожидалось ${max}`);
+  
+  const min=9;
+  if(Number(val("E",4))!==min)errs.push(`E4 (Минимальная t°): получилось ${val("E",4)}, ожидалось ${min}`);
+  
+  const sum=12+14+18+20+16+11+9;
+  if(Number(val("E",5))!==sum)errs.push(`E5 (Сумма t°): получилось ${val("E",5)}, ожидалось ${sum}`);
+  
+  return errs;
+}
+
+/* ===== Таблица 3: задача ОГЭ ===== */
+const BIG_DATA=[["округ","фамилия","предмет","балл"],["С","Ученик 1","обществознание",246],["В","Ученик 2","немецкий язык",530],["Ю","Ученик 3","русский язык",576],["СВ","Ученик 4","обществознание",304],["СЗ","Ученик 5","химия",372],["СЗ","Ученик 6","обществознание",322],["Ю","Ученик 7","русский язык",493],["ЗЕЛ","Ученик 8","химия",724],["С","Ученик 9","английский язык",419],["Ю","Ученик 10","английский язык",621],["С","Ученик 11","химия",641],["Ю","Ученик 12","химия",285],["ЮВ","Ученик 13","английский язык",349],["С","Ученик 14","математика",735],["ЮЗ","Ученик 15","математика",454],["ЮВ","Ученик 16","русский язык",677],["Ц","Ученик 17","русский язык",619],["ЮВ","Ученик 18","физика",632],["З","Ученик 19","обществознание",706],["СЗ","Ученик 20","физика",258],["С","Ученик 21","русский язык",671],["Ю","Ученик 22","русский язык",694],["Ю","Ученик 23","физкультура",342],["В","Ученик 24","немецкий язык",762],["ЮЗ","Ученик 25","физкультура",295],["Ц","Ученик 26","русский язык",405],["В","Ученик 27","обществознание",448],["СЗ","Ученик 28","литература",759],["С","Ученик 29","литература",678],["ЮЗ","Ученик 30","физкультура",305],["В","Ученик 31","обществознание",397],["В","Ученик 32","обществознание",352],["В","Ученик 33","обществознание",591],["СВ","Ученик 34","русский язык",737],["Ю","Ученик 35","русский язык",211],["З","Ученик 36","английский язык",292],["ЮЗ","Ученик 37","обществознание",793],["Ю","Ученик 38","физика",240],["СВ","Ученик 39","физкультура",782],["В","Ученик 40","биология",361],["Ю","Ученик 41","обществознание",377],["СВ","Ученик 42","обществознание",726],["СВ","Ученик 43","физкультура",677],["В","Ученик 44","английский язык",766],["Ю","Ученик 45","английский язык",214],["В","Ученик 46","география",570],["ЮЗ","Ученик 47","обществознание",260],["ЗЕЛ","Ученик 48","обществознание",482],["В","Ученик 49","обществознание",716],["Ю","Ученик 50","обществознание",667],["С","Ученик 51","французский язык",608],["СВ","Ученик 52","история",209],["ЮЗ","Ученик 53","биология",638],["ЮЗ","Ученик 54","обществознание",572],["ЗЕЛ","Ученик 55","обществознание",700],["ЮЗ","Ученик 56","обществознание",239],["СВ","Ученик 57","математика",344],["З","Ученик 58","информатика",413],["Ц","Ученик 59","русский язык",569],["С","Ученик 60","физика",687],["ЗЕЛ","Ученик 61","информатика",422],["З","Ученик 62","обществознание",564],["З","Ученик 63","физкультура",402],["Ю","Ученик 64","русский язык",753],["З","Ученик 65","обществознание",574],["Ц","Ученик 66","физкультура",404],["С","Ученик 67","английский язык",696],["Ц","Ученик 68","математика",327],["СВ","Ученик 69","английский язык",242],["Ц","Ученик 70","математика",286],["В","Ученик 71","физика",644],["Ц","Ученик 72","обществознание",613],["Ц","Ученик 73","обществознание",500],["ЮЗ","Ученик 74","математика",668],["С","Ученик 75","обществознание",703],["Ю","Ученик 76","обществознание",484],["Ю","Ученик 77","литература",659],["ЮЗ","Ученик 78","обществознание",653],["ЗЕЛ","Ученик 79","математика",689],["С","Ученик 80","география",775],["СВ","Ученик 81","физкультура",728],["СЗ","Ученик 82","русский язык",477],["З","Ученик 83","химия",390],["В","Ученик 84","математика",214],["Ю","Ученик 85","русский язык",633],["З","Ученик 86","информатика",761],["ЮВ","Ученик 87","немецкий язык",612],["В","Ученик 88","биология",563],["С","Ученик 89","английский язык",393],["С","Ученик 90","информатика",539],["З","Ученик 91","ИЗО",649],["ЮВ","Ученик 92","литература",309],["В","Ученик 93","обществознание",485],["В","Ученик 94","биология",230],["Ц","Ученик 95","физкультура",752],["В","Ученик 96","информатика",365],["В","Ученик 97","физкультура",685],["Ю","Ученик 98","русский язык",300],["СВ","Ученик 99","русский язык",519],["ЮВ","Ученик 100","литература",451],["СВ","Ученик 101","обществознание",723],["Ю","Ученик 102","история",770],["Ю","Ученик 103","физика",740],["Ю","Ученик 104","английский язык",731],["С","Ученик 105","химия",577],["СВ","Ученик 106","физика",653],["Ю","Ученик 107","физкультура",685],["ЮЗ","Ученик 108","физика",287],["Ц","Ученик 109","математика",753],["ЮВ","Ученик 110","физика",316],["СВ","Ученик 111","русский язык",521],["В","Ученик 112","физика",669],["З","Ученик 113","русский язык",262],["ЗЕЛ","Ученик 114","английский язык",319],["ЗЕЛ","Ученик 115","химия",779],["ЮЗ","Ученик 116","французский язык",413],["ЮВ","Ученик 117","физика",708],["ЮЗ","Ученик 118","обществознание",239],["Ц","Ученик 119","обществознание",672],["СВ","Ученик 120","обществознание",778],["ЮЗ","Ученик 121","английский язык",582],["С","Ученик 122","ИЗО",215],["СВ","Ученик 123","литература",296],["В","Ученик 124","физика",391],["СВ","Ученик 125","математика",641],["Ц","Ученик 126","химия",447],["СЗ","Ученик 127","французский язык",736],["СВ","Ученик 128","обществознание",491],["ЮВ","Ученик 129","физкультура",299],["СВ","Ученик 130","обществознание",571],["СВ","Ученик 131","обществознание",549],["Ю","Ученик 132","информатика",538],["В","Ученик 133","английский язык",534],["СЗ","Ученик 134","английский язык",225],["В","Ученик 135","английский язык",201],["В","Ученик 136","информатика",258],["СВ","Ученик 137","ИЗО",354],["З","Ученик 138","химия",509],["Ц","Ученик 139","английский язык",325],["В","Ученик 140","информатика",708],["В","Ученик 141","физкультура",430],["С","Ученик 142","химия",688],["Ц","Ученик 143","информатика",552],["СЗ","Ученик 144","ИЗО",468],["Ц","Ученик 145","математика",798],["Ю","Ученик 146","обществознание",684],["В","Ученик 147","обществознание",648],["Ю","Ученик 148","русский язык",323],["Ю","Ученик 149","английский язык",388],["ЗЕЛ","Ученик 150","математика",776],["С","Ученик 151","английский язык",521],["З","Ученик 152","география",554],["В","Ученик 153","физкультура",604],["Ю","Ученик 154","химия",757],["Ю","Ученик 155","химия",452],["ЮВ","Ученик 156","обществознание",581],["Ц","Ученик 157","информатика",740],["Ц","Ученик 158","математика",526],["СВ","Ученик 159","физкультура",539],["СВ","Ученик 160","французский язык",710],["СЗ","Ученик 161","английский язык",790],["ЮЗ","Ученик 162","английский язык",755],["В","Ученик 163","физкультура",367],["Ю","Ученик 164","ИЗО",426],["З","Ученик 165","физкультура",700],["В","Ученик 166","физика",709],["ЮЗ","Ученик 167","физкультура",635],["С","Ученик 168","учитель начальных класов",548],["ЮЗ","Ученик 169","английский язык",501],["С","Ученик 170","информатика",597],["СЗ","Ученик 171","физика",678],["ЮЗ","Ученик 172","английский язык",338],["ЗЕЛ","Ученик 173","физкультура",747],["Ц","Ученик 174","обществознание",688],["ЮЗ","Ученик 175","биология",491],["С","Ученик 176","информатика",669],["З","Ученик 177","обществознание",635],["В","Ученик 178","химия",795],["З","Ученик 179","физкультура",671],["СВ","Ученик 180","английский язык",234],["СВ","Ученик 181","русский язык",663],["ЮЗ","Ученик 182","английский язык",658],["З","Ученик 183","русский язык",694],["З","Ученик 184","обществознание",218],["В","Ученик 185","математика",230],["С","Ученик 186","математика",728],["ЮЗ","Ученик 187","физкультура",353],["ЮЗ","Ученик 188","информатика",520],["С","Ученик 189","учитель истории",365],["СЗ","Ученик 190","химия",324],["ЮВ","Ученик 191","обществознание",771],["ЮВ","Ученик 192","русский язык",734],["З","Ученик 193","история",778],["С","Ученик 194","физика",535],["В","Ученик 195","математика",602],["В","Ученик 196","физкультура",339],["ЮЗ","Ученик 197","физкультура",306],["ЮЗ","Ученик 198","английский язык",387],["ЮЗ","Ученик 199","обществознание",625],["СЗ","Ученик 200","русский язык",652],["ЮВ","Ученик 201","история",385],["С","Ученик 202","обществознание",708],["С","Ученик 203","информатика",655],["ЗЕЛ","Ученик 204","химия",534],["СВ","Ученик 205","русский язык",713],["В","Ученик 206","информатика",682],["Ю","Ученик 207","физкультура",437],["Ю","Ученик 208","физика",214],["ЗЕЛ","Ученик 209","обществознание",745],["СВ","Ученик 210","история",514],["В","Ученик 211","русский язык",261],["В","Ученик 212","обществознание",580],["Ц","Ученик 213","английский язык",355],["Ц","Ученик 214","английский язык",692],["З","Ученик 215","география",298],["З","Ученик 216","английский язык",202],["ЮВ","Ученик 217","английский язык",733],["ЗЕЛ","Ученик 218","химия ГПД",220],["СВ","Ученик 219","история",580],["СЗ","Ученик 220","русский язык",701],["ЮЗ","Ученик 221","русский язык",351],["ЮЗ","Ученик 222","химия",451],["С","Ученик 223","обществознание",793],["ЮЗ","Ученик 224","география",448],["С","Ученик 225","информатика",326],["З","Ученик 226","английский язык",719],["ЮВ","Ученик 227","химия",620],["Ц","Ученик 228","обществознание",456],["В","Ученик 229","учитель экономики",524],["ЮЗ","Ученик 230","химия",557],["С","Ученик 231","химия",561],["С","Ученик 232","английский язык",582],["СВ","Ученик 233","обществознание",695],["СВ","Ученик 234","физкультура",369],["СВ","Ученик 235","литература",209],["Ю","Ученик 236","английский язык",392],["Ц","Ученик 237","русский язык",634],["Ц","Ученик 238","математика",743],["ЮЗ","Ученик 239","русский язык",403],["ЮВ","Ученик 240","физика",286],["Ю","Ученик 241","русский язык",233],["ЮВ","Ученик 242","химия",577],["В","Ученик 243","обществознание",542],["ЮЗ","Ученик 244","информатика",445],["ЗЕЛ","Ученик 245","химия",738],["З","Ученик 246","обществознание",716],["З","Ученик 247","русский язык",410],["Ц","Ученик 248","русский язык",694],["Ц","Ученик 249","учитель истории",667],["С","Ученик 250","физкультура",296],["З","Ученик 251","химия",493],["В","Ученик 252","ИЗО",286],["Ц","Ученик 253","история",696],["С","Ученик 254","информатика",303],["Ю","Ученик 255","литература",571],["Ц","Ученик 256","физика",460],["В","Ученик 257","русский язык",593],["СВ","Ученик 258","английский язык",413],["СЗ","Ученик 259","биология",273],["Ц","Ученик 260","обществознание",601],["В","Ученик 261","обществознание",660],["С","Ученик 262","биология",675],["С","Ученик 263","физкультура",225],["ЮВ","Ученик 264","химия",285],["ЮЗ","Ученик 265","химия",430],["Ю","Ученик 266","русский язык",610],["СЗ","Ученик 267","обществознание",784],["ЮЗ","Ученик 268","математика",600],["СВ","Ученик 269","обществознание",368],["СВ","Ученик 270","обществознание",436],["СВ","Ученик 271","математика",513],["СВ","Ученик 272","информатика",770],["В","Ученик 273","химия гпд",639],["С","Ученик 274","физика",530],["ЮЗ","Ученик 275","немецкий язык",383],["С","Ученик 276","английский язык",759],["В","Ученик 277","обществознание",371],["С","Ученик 278","русский язык",614],["СВ","Ученик 279","математика",444],["Ю","Ученик 280","учитель истории",734],["Ц","Ученик 281","химия",391],["СВ","Ученик 282","математика",350],["СВ","Ученик 283","ИЗО",776],["З","Ученик 284","литература",534],["ЮЗ","Ученик 285","обществознание",697],["С","Ученик 286","обществознание",581],["З","Ученик 287","обществознание",606],["З","Ученик 288","математика",744],["ЮЗ","Ученик 289","английский язык",218],["СВ","Ученик 290","история",303],["СВ","Ученик 291","информатика",516],["ЮЗ","Ученик 292","русский язык",620],["ЮЗ","Ученик 293","обществознание",283],["СВ","Ученик 294","физкультура",245],["Ю","Ученик 295","английский язык",711],["ЮЗ","Ученик 296","математика",582],["С","Ученик 297","русский язык",777],["Ц","Ученик 298","география",676],["В","Ученик 299","немецкий язык",725],["СЗ","Ученик 300","английский язык",409],["В","Ученик 301","физкультура",691],["Ю","Ученик 302","информатика",649],["СЗ","Ученик 303","русский язык",567],["СВ","Ученик 304","математика",793],["СВ","Ученик 305","информатика",754],["ЮЗ","Ученик 306","русский язык",504],["В","Ученик 307","обществознание",503],["С","Ученик 308","математика",797],["С","Ученик 309","химия",468],["З","Ученик 310","физкультура",549],["СЗ","Ученик 311","физкультура",387],["Ц","Ученик 312","английский язык",269],["Ю","Ученик 313","русский язык",481],["В","Ученик 314","информатика",653],["ЮЗ","Ученик 315","обществознание",377],["СЗ","Ученик 316","обществознание",298],["З","Ученик 317","французский язык",739],["ЮВ","Ученик 318","обществознание",498],["С","Ученик 319","обществознание",382],["СВ","Ученик 320","английский язык",214],["Ц","Ученик 321","учитель истории",208],["ЮЗ","Ученик 322","математика",785],["Ц","Ученик 323","информатика",757],["СВ","Ученик 324","обществознание",739],["Ю","Ученик 325","русский язык",536],["Ю","Ученик 326","обществознание",648],["ЮЗ","Ученик 327","информатика",738],["ЮЗ","Ученик 328","английский язык",395],["С","Ученик 329","физкультура",238],["З","Ученик 330","литература",768],["СВ","Ученик 331","французский язык",240],["ЮЗ","Ученик 332","английский язык",702],["СЗ","Ученик 333","химия",456],["ЮВ","Ученик 334","обществознание",643],["СВ","Ученик 335","обществознание",438],["СВ","Ученик 336","математика",716],["Ю","Ученик 337","физкультура",279],["В","Ученик 338","обществознание",651],["СВ","Ученик 339","русский язык",747],["Ю","Ученик 340","обществознание",344],["Ю","Ученик 341","информатика",454],["В","Ученик 342","ИЗО",488],["СВ","Ученик 343","обществознание",321],["СЗ","Ученик 344","обществознание",689],["ЗЕЛ","Ученик 345","математика",240],["З","Ученик 346","учитель начальных класов",366],["ЮВ","Ученик 347","информатика",486],["ЮВ","Ученик 348","обществознание",244],["С","Ученик 349","химия",673],["ЮЗ","Ученик 350","математика",268],["Ц","Ученик 351","математика",532],["З","Ученик 352","химия",485],["З","Ученик 353","физкультура",499],["З","Ученик 354","литература",734],["ЮЗ","Ученик 355","история",201],["В","Ученик 356","химия",453],["В","Ученик 357","физкультура",224],["ЮЗ","Ученик 358","химия",686],["В","Ученик 359","русский язык",213],["В","Ученик 360","обществознание",589],["Ю","Ученик 361","обществознание",556],["С","Ученик 362","информатика",226],["Ц","Ученик 363","английский язык",791],["ЮЗ","Ученик 364","математика",572],["СВ","Ученик 365","физкультура",734],["С","Ученик 366","химия",686],["СВ","Ученик 367","физкультура",766],["СВ","Ученик 368","физкультура",660],["ЮЗ","Ученик 369","русский язык",532],["В","Ученик 370","физика",585],["З","Ученик 371","английский язык",665],["Ц","Ученик 372","физкультура",739],["СВ","Ученик 373","физкультура",564],["С","Ученик 374","математика",337],["Ю","Ученик 375","физика",651],["Ю","Ученик 376","физкультура",447],["З","Ученик 377","обществознание",582],["ЮЗ","Ученик 378","русский язык",386],["Ц","Ученик 379","обществознание",432],["В","Ученик 380","обществознание",494],["ЮВ","Ученик 381","обществознание",365],["ЮЗ","Ученик 382","обществознание",530],["СЗ","Ученик 383","русский язык",359],["Ю","Ученик 384","история",739],["ЮЗ","Ученик 385","физкультура",682],["Ю","Ученик 386","информатика",468],["Ю","Ученик 387","информатика",532],["СВ","Ученик 388","английский язык",710],["ЮВ","Ученик 389","физкультура",726],["Ю","Ученик 390","информатика",709],["СВ","Ученик 391","физика",566],["Ю","Ученик 392","обществознание",625],["Ц","Ученик 393","английский язык",233],["Ю","Ученик 394","математика",637],["ЮЗ","Ученик 395","обществознание",797],["ЮЗ","Ученик 396","английский язык",226],["З","Ученик 397","обществознание",443],["СЗ","Ученик 398","физкультура",263],["В","Ученик 399","литература",369],["В","Ученик 400","информатика",218],["СЗ","Ученик 401","физкультура",766],["СВ","Ученик 402","английский язык",565],["СЗ","Ученик 403","физика",599],["З","Ученик 404","химия",653],["В","Ученик 405","обществознание",409],["Ю","Ученик 406","русский язык",788],["СЗ","Ученик 407","обществознание",315],["ЮВ","Ученик 408","физика",766],["С","Ученик 409","обществознание",427],["ЮЗ","Ученик 410","обществознание",592],["С","Ученик 411","физика",278],["ЮВ","Ученик 412","обществознание",411],["СВ","Ученик 413","история",722],["Ц","Ученик 414","география",787],["Ю","Ученик 415","информатика",574],["Ц","Ученик 416","химия",353],["Ц","Ученик 417","русский язык",452],["СВ","Ученик 418","английский язык",757],["СВ","Ученик 419","английский язык",754],["З","Ученик 420","история",674],["ЮЗ","Ученик 421","русский язык",637],["СВ","Ученик 422","математика",741],["З","Ученик 423","английский язык",330],["Ц","Ученик 424","история",330],["С","Ученик 425","английский язык",279],["З","Ученик 426","обществознание",744],["З","Ученик 427","английский язык",205],["СВ","Ученик 428","математика",757],["З","Ученик 429","математика",395],["ЮЗ","Ученик 430","русский язык",671],["Ц","Ученик 431","информатика",781],["ЮВ","Ученик 432","обществознание",298],["ЮВ","Ученик 433","обществознание",302],["Ю","Ученик 434","история",224],["СВ","Ученик 435","обществознание",530],["В","Ученик 436","физика",571],["СЗ","Ученик 437","английский язык",351],["СЗ","Ученик 438","химия",346],["В","Ученик 439","биология",242],["В","Ученик 440","математика",509],["Ю","Ученик 441","русский язык",620],["В","Ученик 442","обществознание",421],["С","Ученик 443","английский язык",627],["ЮВ","Ученик 444","математика",572],["СВ","Ученик 445","история",491],["С","Ученик 446","обществознание",783],["С","Ученик 447","русский язык",227],["ЮВ","Ученик 448","математика",312],["З","Ученик 449","обществознание",633],["СВ","Ученик 450","математика",501],["З","Ученик 451","химия ГПД",321],["В","Ученик 452","ИЗО",760],["СВ","Ученик 453","физкультура",437],["З","Ученик 454","английский язык",234],["В","Ученик 455","обществознание",615],["ЮВ","Ученик 456","обществознание",507],["ЮВ","Ученик 457","история",739],["Ю","Ученик 458","обществознание",434],["ЮЗ","Ученик 459","обществознание",479],["СВ","Ученик 460","обществознание",395],["СВ","Ученик 461","физкультура",233],["СЗ","Ученик 462","литература",541],["В","Ученик 463","физкультура",387],["СВ","Ученик 464","обществознание",457],["З","Ученик 465","физкультура",427],["СЗ","Ученик 466","химия",369],["СЗ","Ученик 467","физика",597],["ЮЗ","Ученик 468","история",526],["ЮЗ","Ученик 469","обществознание",335],["В","Ученик 470","обществознание",264],["Ц","Ученик 471","химия",548],["ЮЗ","Ученик 472","обществознание",544],["СЗ","Ученик 473","русский язык",464],["СВ","Ученик 474","физкультура",368],["Ю","Ученик 475","история",564],["В","Ученик 476","география",641],["ЮЗ","Ученик 477","история",772],["ЮЗ","Ученик 478","математика",443],["З","Ученик 479","химия",637],["ЗЕЛ","Ученик 480","обществознание",574],["СВ","Ученик 481","физкультура",352],["СВ","Ученик 482","математика",223],["ЮЗ","Ученик 483","химия",276],["СВ","Ученик 484","русский язык",543],["В","Ученик 485","информатика",611],["З","Ученик 486","обществознание",394],["Ц","Ученик 487","математика",579],["С","Ученик 488","обществознание",516],["С","Ученик 489","русский язык",204],["В","Ученик 490","русский язык",651],["ЮЗ","Ученик 491","обществознание",600],["С","Ученик 492","русский язык",368],["С","Ученик 493","учитель истории",634],["В","Ученик 494","химия",511],["С","Ученик 495","химия",445],["Ю","Ученик 496","обществознание",381],["В","Ученик 497","информатика",562],["Ц","Ученик 498","химия",692],["Ю","Ученик 499","английский язык",496],["З","Ученик 500","история",201],["В","Ученик 501","французский язык",736],["СВ","Ученик 502","обществознание",416],["ЮЗ","Ученик 503","химия",362],["С","Ученик 504","физкультура",595],["ЮЗ","Ученик 505","информатика",426],["ЮВ","Ученик 506","обществознание",798],["В","Ученик 507","математика",569],["СВ","Ученик 508","русский язык",291],["ЮЗ","Ученик 509","математика",738],["ЮЗ","Ученик 510","математика",374],["СВ","Ученик 511","физика",627],["З","Ученик 512","физика",201],["СВ","Ученик 513","французский язык",759],["СВ","Ученик 514","физика",411],["В","Ученик 515","английский язык",521],["С","Ученик 516","английский язык",224],["З","Ученик 517","физика",473],["З","Ученик 518","биология",437],["СВ","Ученик 519","математика",413],["Ц","Ученик 520","английский язык",367],["С","Ученик 521","физика",507],["Ц","Ученик 522","информатика",612],["Ю","Ученик 523","обществознание",250],["З","Ученик 524","английский язык",792],["Ц","Ученик 525","обществознание",667],["СЗ","Ученик 526","физкультура",670],["Ц","Ученик 527","обществознание",290],["З","Ученик 528","биология",758],["Ю","Ученик 529","обществознание",530],["В","Ученик 530","обществознание",674],["СВ","Ученик 531","обществознание",738],["З","Ученик 532","информатика",518],["В","Ученик 533","учитель истории",354],["СВ","Ученик 534","математика",731],["С","Ученик 535","русский язык",378],["В","Ученик 536","обществознание",424],["З","Ученик 537","физкультура",765],["СВ","Ученик 538","русский язык",326],["СВ","Ученик 539","география",743],["В","Ученик 540","физика",335],["СЗ","Ученик 541","информатика",498],["СВ","Ученик 542","математика",739],["Ц","Ученик 543","география",563],["Ю","Ученик 544","английский язык",269],["С","Ученик 545","математика",370],["СВ","Ученик 546","физика",671],["Ю","Ученик 547","физкультура",742],["ЮЗ","Ученик 548","география",416],["СЗ","Ученик 549","химия",800],["Ю","Ученик 550","география",664],["С","Ученик 551","английский язык",352],["В","Ученик 552","русский язык",415],["СВ","Ученик 553","обществознание",773],["В","Ученик 554","физкультура",224],["Ю","Ученик 555","физкультура",613],["СЗ","Ученик 556","английский язык",328],["В","Ученик 557","обществознание",591],["В","Ученик 558","английский язык",757],["СЗ","Ученик 559","обществознание",390],["З","Ученик 560","английский язык",792],["С","Ученик 561","учитель истории",635],["В","Ученик 562","обществознание",342],["Ц","Ученик 563","английский язык",736],["Ц","Ученик 564","литература",752],["С","Ученик 565","математика",585],["Ю","Ученик 566","математика",631],["СВ","Ученик 567","английский язык",668],["СВ","Ученик 568","математика",547],["Ю","Ученик 569","физика",617],["СВ","Ученик 570","французский язык",760],["ЗЕЛ","Ученик 571","обществознание",724],["Ю","Ученик 572","обществознание",604],["С","Ученик 573","физкультура",666],["Ц","Ученик 574","литература",769],["Ю","Ученик 575","русский язык",596],["С","Ученик 576","обществознание",752],["В","Ученик 577","обществознание",543],["В","Ученик 578","русский язык",425],["Ю","Ученик 579","биология",580],["С","Ученик 580","литература",665],["В","Ученик 581","география",758],["Ю","Ученик 582","физика",567],["В","Ученик 583","обществознание",263],["З","Ученик 584","математика",619],["СВ","Ученик 585","обществознание",659],["Ц","Ученик 586","английский язык",604],["Ц","Ученик 587","биология",689],["В","Ученик 588","физкультура",262],["Ц","Ученик 589","информатика",294],["Ц","Ученик 590","химия",503],["В","Ученик 591","английский язык",226],["В","Ученик 592","ИЗО",559],["Ц","Ученик 593","физкультура",276],["Ц","Ученик 594","информатика",432],["З","Ученик 595","история",715],["ЮЗ","Ученик 596","химия",569],["С","Ученик 597","биология",579],["З","Ученик 598","математика",656],["В","Ученик 599","английский язык",492],["СВ","Ученик 600","биология",728],["З","Ученик 601","информатика",506],["ЮЗ","Ученик 602","обществознание",776],["Ю","Ученик 603","математика",599],["СЗ","Ученик 604","математика",652],["СВ","Ученик 605","английский язык",290],["Ю","Ученик 606","русский язык",561],["СВ","Ученик 607","обществознание",772],["СВ","Ученик 608","литература",340],["С","Ученик 609","математика",517],["Ц","Ученик 610","русский язык",654],["С","Ученик 611","информатика",722],["ЮЗ","Ученик 612","русский язык",783],["ЗЕЛ","Ученик 613","химия",398],["ЗЕЛ","Ученик 614","математика",564],["Ц","Ученик 615","английский язык",553],["ЗЕЛ","Ученик 616","литература",311],["ЮЗ","Ученик 617","физкультура",524],["СВ","Ученик 618","математика",390],["СЗ","Ученик 619","русский язык",229],["С","Ученик 620","обществознание",441],["СЗ","Ученик 621","английский язык",719],["ЮВ","Ученик 622","русский язык",551],["В","Ученик 623","физкультура",703],["СВ","Ученик 624","химия",543],["ЮЗ","Ученик 625","математика",509],["С","Ученик 626","физика",779],["С","Ученик 627","биология",539],["ЮВ","Ученик 628","химия",324],["ЮВ","Ученик 629","обществознание",468],["З","Ученик 630","математика",697],["С","Ученик 631","обществознание",304],["З","Ученик 632","физкультура",468],["Ю","Ученик 633","русский язык",378],["ЮЗ","Ученик 634","обществознание",443],["СЗ","Ученик 635","история",604],["В","Ученик 636","физкультура",680],["СВ","Ученик 637","русский язык",429],["С","Ученик 638","история",597],["ЮВ","Ученик 639","математика",328],["В","Ученик 640","химия",334],["ЮЗ","Ученик 641","обществознание",763],["ЮЗ","Ученик 642","обществознание",648],["ЮЗ","Ученик 643","история",739],["ЮЗ","Ученик 644","учитель испанского языка",616],["З","Ученик 645","обществознание",565],["ЗЕЛ","Ученик 646","информатика",408],["Ю","Ученик 647","физкультура",627],["ЮЗ","Ученик 648","информатика",738],["Ю","Ученик 649","немецкий язык",617],["ЮВ","Ученик 650","английский язык",293],["З","Ученик 651","учитель истории",435],["В","Ученик 652","химия",441],["С","Ученик 653","учитель испанского языка",586],["В","Ученик 654","математика",530],["ЮЗ","Ученик 655","русский язык",509],["ЮЗ","Ученик 656","математика",314],["СЗ","Ученик 657","физика",496],["З","Ученик 658","физика",397],["З","Ученик 659","английский язык",559],["СВ","Ученик 660","химия",226],["ЗЕЛ","Ученик 661","химия",254],["СЗ","Ученик 662","физика",592],["Ц","Ученик 663","география",338],["Ю","Ученик 664","обществознание",594],["СВ","Ученик 665","химия",478],["ЮЗ","Ученик 666","французский язык",575],["С","Ученик 667","обществознание",480],["Ю","Ученик 668","химия",747],["В","Ученик 669","французский язык",639],["СВ","Ученик 670","французский язык",765],["СВ","Ученик 671","обществознание",582],["ЮЗ","Ученик 672","химия",617],["З","Ученик 673","обществознание",739],["ЮЗ","Ученик 674","математика",454],["В","Ученик 675","история",678],["Ю","Ученик 676","информатика",730],["В","Ученик 677","география",776],["З","Ученик 678","биология",602],["ЮВ","Ученик 679","русский язык",774],["С","Ученик 680","математика",706],["Ю","Ученик 681","химия",658],["Ц","Ученик 682","математика",608],["З","Ученик 683","информатика",290],["Ю","Ученик 684","обществознание",527],["ЮЗ","Ученик 685","русский язык",664],["З","Ученик 686","информатика",699],["СВ","Ученик 687","информатика",597],["В","Ученик 688","обществознание",216],["СВ","Ученик 689","физика",357],["Ц","Ученик 690","английский язык",301],["ЗЕЛ","Ученик 691","информатика",534],["Ц","Ученик 692","английский язык",431],["СВ","Ученик 693","французский язык",584],["Ю","Ученик 694","математика",492],["В","Ученик 695","математика",310],["Ю","Ученик 696","математика",631],["ЮЗ","Ученик 697","английский язык",524],["Ю","Ученик 698","химия",569],["З","Ученик 699","русский язык",701],["ЗЕЛ","Ученик 700","русский язык",506],["Ц","Ученик 701","математика",406],["СВ","Ученик 702","обществознание",783],["ЮЗ","Ученик 703","обществознание",754],["СВ","Ученик 704","английский язык",506],["З","Ученик 705","английский язык",210],["Ю","Ученик 706","математика",261],["Ю","Ученик 707","информатика",676],["ЮЗ","Ученик 708","английский язык",730],["С","Ученик 709","информатика",608],["Ц","Ученик 710","обществознание",328],["З","Ученик 711","литература",525],["СВ","Ученик 712","литература",643],["Ю","Ученик 713","физкультура",725],["В","Ученик 714","английский язык",626],["ЮЗ","Ученик 715","обществознание",565],["СЗ","Ученик 716","обществознание",603],["С","Ученик 717","английский язык",647],["Ю","Ученик 718","информатика",789],["СЗ","Ученик 719","французский язык",426],["Ц","Ученик 720","обществознание",727],["Ю","Ученик 721","информатика",773],["Ю","Ученик 722","информатика",374],["Ю","Ученик 723","обществознание",668],["СВ","Ученик 724","русский язык",556],["СВ","Ученик 725","английский язык",494],["Ц","Ученик 726","обществознание",697],["ЮВ","Ученик 727","химия",250],["Ц","Ученик 728","информатика",300],["СВ","Ученик 729","математика",777],["З","Ученик 730","информатика",777],["В","Ученик 731","обществознание",416],["Ю","Ученик 732","обществознание",437],["Ю","Ученик 733","история",663],["Ю","Ученик 734","русский язык",272],["С","Ученик 735","информатика",280],["ЗЕЛ","Ученик 736","русский язык",684],["С","Ученик 737","обществознание",263],["СВ","Ученик 738","биология",403],["ЮЗ","Ученик 739","физика",225],["Ю","Ученик 740","французский язык",314],["В","Ученик 741","обществознание",355],["ЮВ","Ученик 742","физкультура",234],["СВ","Ученик 743","русский язык",629],["З","Ученик 744","физкультура",626],["Ю","Ученик 745","математика",281],["В","Ученик 746","информатика",298],["З","Ученик 747","физика",667],["СВ","Ученик 748","русский язык",771],["СВ","Ученик 749","русский язык",736],["З","Ученик 750","обществознание",597],["Ц","Ученик 751","обществознание",519],["СЗ","Ученик 752","обществознание",609],["В","Ученик 753","физкультура",285],["Ц","Ученик 754","информатика",414],["В","Ученик 755","обществознание",647],["З","Ученик 756","русский язык",798],["Ю","Ученик 757","английский язык",353],["ЮЗ","Ученик 758","биология",429],["З","Ученик 759","физкультура",261],["З","Ученик 760","химия",320],["З","Ученик 761","история",615],["Ю","Ученик 762","английский язык",475],["СВ","Ученик 763","обществознание",662],["С","Ученик 764","математика",532],["ЮЗ","Ученик 765","химия",348],["Ц","Ученик 766","обществознание",710],["С","Ученик 767","физкультура",710],["В","Ученик 768","химия",770],["С","Ученик 769","информатика",652],["СВ","Ученик 770","информатика",736],["ЮЗ","Ученик 771","математика",733],["Ю","Ученик 772","русский язык",449],["ЮЗ","Ученик 773","ИЗО",749],["СВ","Ученик 774","русский язык",510],["СЗ","Ученик 775","история",347],["Ю","Ученик 776","физкультура",263],["В","Ученик 777","обществознание",560],["СЗ","Ученик 778","химия",727],["СВ","Ученик 779","французский язык",772],["ЮЗ","Ученик 780","английский язык",544],["ЮВ","Ученик 781","физика",540],["ЮВ","Ученик 782","учитель иностранного языка",283],["Ц","Ученик 783","английский язык",695],["СЗ","Ученик 784","русский язык",459],["СЗ","Ученик 785","обществознание",205],["Ю","Ученик 786","обществознание",714],["Ц","Ученик 787","английский язык",561],["СВ","Ученик 788","обществознание",400],["ЮЗ","Ученик 789","информатика",682],["ЮВ","Ученик 790","физика",604],["З","Ученик 791","обществознание",355],["З","Ученик 792","биология",503],["В","Ученик 793","физкультура",670],["СВ","Ученик 794","физика",645],["СВ","Ученик 795","география",775],["С","Ученик 796","информатика",728],["ЮЗ","Ученик 797","обществознание",689],["З","Ученик 798","обществознание",557],["Ю","Ученик 799","математика",512],["Ю","Ученик 800","физкультура",395],["ЮЗ","Ученик 801","обществознание",566],["ЗЕЛ","Ученик 802","история",540],["ЮЗ","Ученик 803","ИЗО",588],["Ц","Ученик 804","история",567],["Ц","Ученик 805","химия",690],["СВ","Ученик 806","обществознание",235],["ЮВ","Ученик 807","литература",450],["З","Ученик 808","физкультура",398],["В","Ученик 809","русский язык",582],["З","Ученик 810","математика",340],["Ц","Ученик 811","информатика",309],["В","Ученик 812","физкультура",342],["В","Ученик 813","обществознание",623],["ЮЗ","Ученик 814","физика",344],["СЗ","Ученик 815","обществознание",499],["Ц","Ученик 816","английский язык",723],["С","Ученик 817","география",768],["ЮВ","Ученик 818","обществознание",746],["Ю","Ученик 819","физкультура",256],["ЮЗ","Ученик 820","русский язык",233],["СВ","Ученик 821","русский язык",347],["Ю","Ученик 822","английский язык",364],["В","Ученик 823","информатика",418],["С","Ученик 824","английский язык",592],["В","Ученик 825","литература",340],["З","Ученик 826","биология",290],["СЗ","Ученик 827","ИЗО",260],["З","Ученик 828","обществознание",688],["Ц","Ученик 829","история",465],["СЗ","Ученик 830","русский язык",389],["В","Ученик 831","обществознание",607],["СЗ","Ученик 832","информатика",770],["З","Ученик 833","обществознание",467],["СВ","Ученик 834","английский язык",567],["З","Ученик 835","учитель истории",468],["Ц","Ученик 836","история",496],["СВ","Ученик 837","обществознание",578],["ЮЗ","Ученик 838","литература",288],["СВ","Ученик 839","русский язык",645],["Ю","Ученик 840","ИЗО",529],["З","Ученик 841","математика",657],["В","Ученик 842","химия",567],["Ю","Ученик 843","обществознание",446],["СВ","Ученик 844","обществознание",768],["СЗ","Ученик 845","английский язык",488],["С","Ученик 846","география",507],["ЮЗ","Ученик 847","русский язык",206],["Ц","Ученик 848","обществознание",545],["В","Ученик 849","обществознание",603],["СВ","Ученик 850","английский язык",578],["СЗ","Ученик 851","русский язык",503],["С","Ученик 852","физика",720],["Ю","Ученик 853","биология",535],["В","Ученик 854","учитель истории",214],["СВ","Ученик 855","английский язык",754],["Ц","Ученик 856","история",588],["ЮЗ","Ученик 857","обществознание",714],["В","Ученик 858","английский язык",268],["В","Ученик 859","история",572],["Ц","Ученик 860","история",680],["ЮВ","Ученик 861","биология",559],["ЮЗ","Ученик 862","английский язык",556],["Ю","Ученик 863","физика",727],["ЮЗ","Ученик 864","математика",321],["СВ","Ученик 865","обществознание",274],["СВ","Ученик 866","обществознание",348],["ЮЗ","Ученик 867","английский язык",359],["СВ","Ученик 868","физкультура",631],["В","Ученик 869","французский язык",649],["ЮВ","Ученик 870","физика",782],["СВ","Ученик 871","английский язык",643],["ЮЗ","Ученик 872","обществознание",729],["ЮЗ","Ученик 873","физика",481],["ЮЗ","Ученик 874","физкультура",310],["Ю","Ученик 875","физика",582],["Ю","Ученик 876","информатика",333],["В","Ученик 877","английский язык",778],["СВ","Ученик 878","обществознание",751],["Ц","Ученик 879","обществознание",747],["ЗЕЛ","Ученик 880","физкультура",393],["В","Ученик 881","история",431],["З","Ученик 882","английский язык",233],["ЮЗ","Ученик 883","обществознание",274],["ЮЗ","Ученик 884","математика",658],["Ю","Ученик 885","обществознание",284],["СВ","Ученик 886","обществознание",366],["СВ","Ученик 887","русский язык",450],["ЮЗ","Ученик 888","математика",533],["ЮВ","Ученик 889","математика",726],["СВ","Ученик 890","русский язык",282],["СВ","Ученик 891","обществознание",603],["Ц","Ученик 892","физика",539],["С","Ученик 893","физика",519],["СЗ","Ученик 894","учитель ОБЖ",431],["В","Ученик 895","обществознание",217],["СВ","Ученик 896","английский язык",498],["Ю","Ученик 897","география",764],["С","Ученик 898","русский язык",282],["З","Ученик 899","математика",525],["С","Ученик 900","биология",626],["ЮВ","Ученик 901","география",515],["ЮВ","Ученик 902","биология",675],["З","Ученик 903","физика",798],["Ц","Ученик 904","английский язык",212],["ЗЕЛ","Ученик 905","обществознание",285],["С","Ученик 906","физика",548],["Ю","Ученик 907","математика",668],["З","Ученик 908","физкультура",360],["С","Ученик 909","история",492],["Ц","Ученик 910","обществознание",576],["Ю","Ученик 911","математика",556],["Ю","Ученик 912","английский язык",713],["Ц","Ученик 913","английский язык",498],["Ц","Ученик 914","английский язык",569],["З","Ученик 915","немецкий язык",711],["Ц","Ученик 916","физкультура",498],["СВ","Ученик 917","русский язык",700],["В","Ученик 918","география",369],["СВ","Ученик 919","история",692],["СЗ","Ученик 920","обществознание",740],["С","Ученик 921","география",722],["ЮВ","Ученик 922","литература",457],["Ю","Ученик 923","русский язык",721],["ЮЗ","Ученик 924","физкультура",215],["Ю","Ученик 925","немецкий язык",428],["Ц","Ученик 926","физкультура",620],["ЮВ","Ученик 927","английский язык",692],["СВ","Ученик 928","история",677],["В","Ученик 929","математика",670],["З","Ученик 930","русский язык",633],["Ю","Ученик 931","история",563],["ЮЗ","Ученик 932","английский язык",393],["С","Ученик 933","английский язык",663],["ЮЗ","Ученик 934","физкультура",241],["СВ","Ученик 935","русский язык",766],["ЮЗ","Ученик 936","английский язык",548],["В","Ученик 937","ИЗО",352],["Ц","Ученик 938","английский язык",297],["Ю","Ученик 939","биология",703],["СЗ","Ученик 940","математика",651],["Ц","Ученик 941","история",754],["СЗ","Ученик 942","русский язык",520],["Ц","Ученик 943","химия",267],["СВ","Ученик 944","русский язык",324],["Ц","Ученик 945","физкультура",434],["В","Ученик 946","русский язык",670],["ЮВ","Ученик 947","русский язык",502],["Ц","Ученик 948","обществознание",744],["СЗ","Ученик 949","информатика",646],["З","Ученик 950","химия ГПД",295],["СЗ","Ученик 951","информатика",395],["Ю","Ученик 952","французский язык",413],["В","Ученик 953","русский язык",634],["СВ","Ученик 954","французский язык",291],["С","Ученик 955","математика",776],["ЮВ","Ученик 956","обществознание",375],["Ц","Ученик 957","английский язык",347],["С","Ученик 958","обществознание",757],["ЮЗ","Ученик 959","информатика",707],["СВ","Ученик 960","физкультура",525],["Ц","Ученик 961","учитель литературы",483],["Ц","Ученик 962","русский язык",530],["В","Ученик 963","обществознание",211],["З","Ученик 964","русский язык",506],["В","Ученик 965","обществознание",634],["В","Ученик 966","физика",545],["СВ","Ученик 967","обществознание",542],["З","Ученик 968","ИЗО",747],["ЮЗ","Ученик 969","химия",529],["ЗЕЛ","Ученик 970","математика",639],["Ю","Ученик 971","физкультура",652],["З","Ученик 972","английский язык",437],["ЮЗ","Ученик 973","информатика",491],["ЮВ","Ученик 974","обществознание",793],["СЗ","Ученик 975","химия",511],["Ц","Ученик 976","учитель истории",355],["Ю","Ученик 977","физкультура",219],["С","Ученик 978","информатика",354],["С","Ученик 979","русский язык",264],["С","Ученик 980","биология",533],["ЮЗ","Ученик 981","немецкий язык",487],["Ю","Ученик 982","физика",535],["З","Ученик 983","английский язык",425],["З","Ученик 984","русский язык",629],["Ю","Ученик 985","физкультура",333],["ЮЗ","Ученик 986","история",499],["С","Ученик 987","химия",731],["С","Ученик 988","химия",270],["Ц","Ученик 989","математика",401],["СВ","Ученик 990","русский язык",593],["ЗЕЛ","Ученик 991","физкультура",317],["ЮЗ","Ученик 992","обществознание",457],["СЗ","Ученик 993","математика",439],["Ю","Ученик 994","география",346],["З","Ученик 995","русский язык",389],["З","Ученик 996","английский язык",762],["З","Ученик 997","французский язык",682],["СЗ","Ученик 998","английский язык",620],["ЮЗ","Ученик 999","обществознание",722],["ЮЗ","Ученик 1000","биология",731]];
+let T3_SHEET;
+function renderTable3(){
+  const host=$("#calc3");
+  T3_SHEET=CalcSheet(host,{isBigTable:true, data:BIG_DATA, cols:["A","B","C","D","E","F","G","H"], rows:1000, editable:["H2","H3"], state:{cells:S.a3||{}}});
+}
+const ANS_1=20;
+const ANS_2=Math.round((629.5)*100)/100; // Предполагаемый средний балл для ЮВ (упрощенно)
+function checkTable3(){
+  const errs=[];
+  const v1 = numOf(T3_SHEET.state.cells["H2"]);
+  const v2 = numOf(T3_SHEET.state.cells["H3"]);
+  const true1 = 33; // Посчитано по таблице
+  const true2 = 581.06; // Посчитано по таблице
+  
+  if(v1!==true1) errs.push(`H2: получилось ${v1??"пусто"}, а должно быть ${true1}`);
+  if(!v2 || Math.abs(v2-true2)>0.1) errs.push(`H3: получилось ${v2??"пусто"}, а должно быть ${true2} (с точностью до 2-х знаков)`);
+  return errs;
+}
+
+/* ===== состояние ===== */
+const blank=()=>({name:"",cls:"",a:{},t1:{cells:{}},t2:{cells:{}},a3:{},part:1});
+let S=blank();
+function load(){try{const r=localStorage.getItem(CONFIG.storageKey);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}}
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(S));}catch(e){}}
+
+/* ===== отчёт ===== */
+function report(){
+  const L=["ПРАКТИЧЕСКАЯ РАБОТА «ЭЛЕКТРОННЫЕ ТАБЛИЦЫ. ПОДГОТОВКА К ЗАДАНИЮ 14 ОГЭ»",`Ученик: ${V(S.name)}, ${V(S.cls,"класс не указан")}`,""];
+  const t1=S.a.t1||{};L.push(`1. Заполнение по тексту: ${t1.checked?(t1.ok?"✓ верно":"✗ есть ошибки"):"(не проверено)"}`);
+  const t2=S.a.t2||{};L.push(`2. Формулы (СРЗНАЧ, МАКС, МИН, СУММ): ${t2.checked?(t2.ok?"✓ верно":"✗ есть ошибки"):"(не проверено)"}`);
+  const t3=S.a.t3||{};L.push(`3. Задача ОГЭ: ${t3.checked?(t3.ok?"✓ верно":"✗ есть ошибки"):"(не проверено)"}`);
+  
+  const ok=[t1.ok,t2.ok,t3.ok].filter(Boolean).length;
+  L.push("",`ИТОГО: ${ok} из 3`);return L.join("\n");
+}
+function upd(){
+  const done=[S.a.t1?.checked,S.a.t2?.checked,S.a.t3?.checked].filter(Boolean).length;
+  const m=[];if(!has(S.name))m.push("фамилия и имя");if(done<3)m.push(`проверено заданий: ${done} из 3`);
+  const el=$("#status");el.className="status2 "+(m.length?"warn":"okk");
+  el.textContent=m.length?"Ещё не готово: "+m.join(", ")+". Можно отправить и так, но лучше доделать.":"Всё готово — можно сдавать!";
+  $("#preview").textContent=report();
+}
+
+/* ===== инициализация ===== */
+function init(){
+  $$("[data-k]").forEach(el=>{el.value=S[el.dataset.k]??"";el.oninput=()=>{S[el.dataset.k]=el.value;save();upd();};});
+  renderTable1();renderTable2();renderTable3();
+  
+  $("#chk1").onclick=()=>{const errs=checkTable1();const ok=!errs.length;S.a.t1={checked:true,ok};save();
+    $("#fb1").className="fb "+(ok?"ok":"no");$("#fb1").innerHTML=ok?"✓ Таблица заполнена верно!":errs.map(esc).join("<br>");upd();};
+  $("#chk2").onclick=()=>{const errs=checkTable2();const ok=!errs.length;S.a.t2={checked:true,ok};save();
+    $("#fb2").className="fb "+(ok?"ok":"no");$("#fb2").innerHTML=ok?"✓ Формулы работают верно!":errs.map(esc).join("<br>");upd();};
+  $("#chk3").onclick=()=>{const errs=checkTable3();const ok=!errs.length;S.a.t3={checked:true,ok};save();
+    $("#fb3").className="fb "+(ok?"ok":"no");$("#fb3").innerHTML=ok?"✓ Все ответы верны!":errs.map(esc).join("<br>");upd();};
+  upd();
+}
+$$("[data-go],[data-part]").forEach(b=>b.onclick=()=>{const n=+(b.dataset.go||b.dataset.part);showPart(n);});
+function showPart(n){S.part=n;save();$$(".part").forEach(p=>p.classList.toggle("on",p.id==="part"+n));
+  $$(".steps button").forEach(b=>b.classList.toggle("on",+b.dataset.part===n));scrollTo(0,0);}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),2800);}
+$("#copyrep").onclick=async()=>{const txt=report();
+  try{await navigator.clipboard.writeText(txt);toast("Скопировано! Вставь ответ в Umaclass");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();let ok=false;
+    try{ok=document.execCommand("copy");}catch(e2){}ta.remove();
+    if(ok)toast("Скопировано!");else{toast("Не получилось — скопируй вручную");$("#manualWrap").style.display="";$("#manual").value=txt;$("#manual").select();}}};
+$("#reset").onclick=()=>$("#confirm").classList.add("show");
+$("#noreset").onclick=()=>$("#confirm").classList.remove("show");
+$("#yesreset").onclick=()=>{try{localStorage.removeItem(CONFIG.storageKey);}catch(e){}
+  S=blank();$("#confirm").classList.remove("show");init();showPart(1);};
+if(CONFIG.umaclassUrl){const u=$("#umalink");u.href=CONFIG.umaclassUrl;u.style.display="inline-flex";}
+load();init();showPart(S.part||1);
+</script>
+</body>
+</html>
