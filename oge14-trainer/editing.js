@@ -1,0 +1,24 @@
+function isProtected(r,c){return r>=0&&r<=tasks[idx][2].length&&c>=0&&c<tasks[idx][1].length}
+(()=>{
+let editing=null,picking=null,touchStart=null;const notice=document.createElement('div');notice.className='editnotice';notice.setAttribute('role','status');document.querySelector('.sheet').append(notice);let timer;
+function tell(s){notice.textContent=s;notice.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('show'),4500)}
+function locked(){tell('Это исходные данные. Для вычислений выбери свободную ячейку справа или ниже таблицы.');}
+const oldPaint=paint;paint=function(){let v=fx.value,a=fx.selectionStart,b=fx.selectionEnd;oldPaint();if(editing){fx.value=v;fx.setSelectionRange(a,b);addr.value=addressOf(editing.cell);highlight()}};
+function highlight(){grid.querySelectorAll('.refpick').forEach(x=>x.classList.remove('refpick'));if(!picking)return;let [r,c]=picking.start,[y,x]=picking.end;grid.querySelectorAll('td[data-r]').forEach(t=>{let i=+t.dataset.r,j=+t.dataset.c;if(i>=Math.min(r,y)&&i<=Math.max(r,y)&&j>=Math.min(c,x)&&j<=Math.max(c,x))t.classList.add('refpick')})}
+function begin(){if(!editing)editing={cell:sel.slice(),original:data[sel[0]]?.[sel[1]]??''};document.querySelector('.formula').classList.add('editing')}
+function finish(){editing=null;picking=null;document.querySelector('.formula').classList.remove('editing');grid.querySelectorAll('.refpick').forEach(t=>t.classList.remove('refpick'))}
+function cancel(){finish();paint();grid.focus()}
+fx.addEventListener('input',()=>{if(isProtected(...sel)&&!editing){locked();paint();return}begin()});
+function commit(){let cell=editing?.cell||sel.slice(),v=fx.value.trim();if(isProtected(...cell)){locked();cancel();return}if(v.startsWith('=')&&v.length===1){tell('Введи формулу после знака =.');return}finish();sel=end=cell;fx.value=v;commitFormula()}
+fx.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();cancel()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit()}};confirmFormula.onclick=commit;
+let cross=document.createElement('button');cross.textContent='×';cross.title='Отменить ввод';cross.onclick=cancel;fx.before(cross);
+const key=grid.onkeydown;grid.onkeydown=e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();let [a,b,c,d]=bounds();for(let r=a;r<=b;r++)for(let k=c;k<=d;k++)if(isProtected(r,k)){locked();return}for(let r=a;r<=b;r++)for(let k=c;k<=d;k++)data[r][k]='';draw();return}if(e.key==='F2'||(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1&&e.key!==' ')){if(isProtected(...sel)){e.preventDefault();locked();return}key(e);begin();return}key(e)};
+function canPick(){return editing&&fx.value.startsWith('=')}
+function start(p){let a=fx.selectionStart??fx.value.length,b=fx.selectionEnd??a; picking={start:p,end:p,left:fx.value.slice(0,a),right:fx.value.slice(b)};update(p)}
+function update(p){if(!picking)return;picking.end=p;let [r,c]=picking.start,[y,x]=p;let ref=addressOf([Math.min(r,y),Math.min(c,x)])+(r===y&&c===x?'':':'+addressOf([Math.max(r,y),Math.max(c,x)]));fx.value=picking.left+ref+picking.right;let pos=picking.left.length+ref.length;fx.setSelectionRange(pos,pos);highlight()}
+const down=grid.onmousedown,over=grid.onmouseover;grid.onmousedown=e=>{if(e.target.closest('button'))return;let t=target(e);if(canPick()&&t?.mode==='cell'){e.preventDefault();start(t.p);return}if(editing)commit();down(e)};grid.onmouseover=e=>{if(picking){let t=target(e);if(t?.mode==='cell')update(t.p);return}over(e)};document.addEventListener('mouseup',()=>{if(picking){picking=null;grid.querySelectorAll('.refpick').forEach(t=>t.classList.remove('refpick'));fx.focus({preventScroll:true})}});
+grid.addEventListener('touchstart',e=>{if(canPick()&&e.touches.length===1){let t=target(e);if(t?.mode==='cell')touchStart={p:t.p,x:e.touches[0].clientX,y:e.touches[0].clientY}}},{passive:true});grid.addEventListener('touchend',e=>{if(!touchStart)return;let t=e.changedTouches[0],s=touchStart;touchStart=null;if(Math.hypot(t.clientX-s.x,t.clientY-s.y)>12)return;e.preventDefault();start(s.p);picking=null;highlight();fx.focus({preventScroll:true})},{passive:false});
+const dbl=grid.ondblclick;grid.ondblclick=e=>{if(isProtected(...sel)){locked();return}dbl?.(e);begin()};
+const oldLoad=load;load=function(i){finish();oldLoad(i)};document.getElementById('resetSheet').addEventListener('click',finish,true);document.getElementById('undo').addEventListener('click',finish,true);document.getElementById('redo').addEventListener('click',finish,true);
+helpTopics['Ввод формул мышью']='<p>Выбери свободную ячейку, введи =СУММ( и выдели мышью нужный диапазон. Адрес появится в формуле. Допиши закрывающую скобку и нажми Enter или ✓. Кнопка × отменяет ввод.</p><p>Исходные данные защищены от редактирования, но доступны для выделения, сортировки и фильтрации. На телефоне можно нажать отдельную ячейку для вставки адреса; диапазон можно набрать вручную.</p>';
+})();
