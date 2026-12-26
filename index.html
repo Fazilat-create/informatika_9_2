@@ -61,6 +61,8 @@ h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(30px,6vw,48px);line-heig
    practice — ссылка на практику (пустая строка = «ссылку пришлёт учитель»).
    cheat    — файл шпаргалки (пустая строка = кнопки нет).
    trainer  — ссылка на тренажёр (пустая строка = кнопки нет).
+   lesson   — интерактивная презентация итогового урока.
+   files    — архив файлов для практики.
    oge      — номер задания ОГЭ, если тема с ним связана. */
 const SECTIONS=[
   {title:"Моделирование и формализация",note:"глава 1",topics:[
@@ -93,10 +95,15 @@ const SECTIONS=[
      practice:"oge14-trainer/index.html"},
     {title:"Контрольная работа за четверть · Вариант 1",
      desc:"9 заданий по пройденным темам. 45 минут, максимум 18 баллов. Решения в тетради, фотографии — в Umaclass.",
-     status:"now",control:"kontrolnaya-9-bubble-v5.html",pdf:1},
+     status:"done",control:"kontrolnaya-9-bubble-v5.html",pdf:1},
     {title:"Контрольная работа за четверть · Вариант 2",
      desc:"Для учениц, которые пропустили контрольную. 9 заданий, 45 минут, максимум 18 баллов. Решения в тетради, фотографии — в Umaclass.",
-     status:"now",control:"kontrolnaya-9-variant-2.html",pdf:2},
+     status:"reserve",control:"kontrolnaya-9-variant-2.html",pdf:2},
+    {title:"Работа над ошибками и подготовка к ОГЭ",
+     desc:"Разбор контрольной за вторую четверть, интерактивные графы, повторение электронных таблиц и задания из демоверсии ОГЭ-2027. Поиск файлов можно потренировать прямо в презентации.",
+     status:"now",
+     lesson:"oge9-correction-2027-v3.html",
+     files:"oge2027-practice-files.zip"},
     {title:"Системы управления базами данных",
      desc:"",status:"soon",theory:"",practice:""}
   ]}
@@ -106,12 +113,12 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 let k=0;
 document.getElementById("root").innerHTML=SECTIONS.map(s=>`<h2 class="sec">${esc(s.title)}${s.note?`<small>${esc(s.note)}</small>`:""}</h2><div class="list">`+
   s.topics.map(t=>{k++;const soon=t.status==="soon";
-    const b=[t.control&&`<a class="btn h" href="${esc(t.control)}" target="_blank" rel="noopener">📝 Контрольная работа</a>`,t.pdf&&`<a class="btn p" href="pdf-viewer.html?v=${t.pdf}">📄 Просмотреть PDF</a>`,t.theory&&`<a class="btn l" href="${esc(t.theory)}">📽️ Теория</a>`,
+    const b=[t.lesson&&`<a class="btn h" href="${esc(t.lesson)}">📽️ Открыть урок</a>`,t.files&&`<a class="btn p" href="${esc(t.files)}" download>📁 Файлы для практики</a>`,t.control&&`<a class="btn h" href="${esc(t.control)}" target="_blank" rel="noopener">📝 Контрольная работа</a>`,t.pdf&&`<a class="btn p" href="pdf-viewer.html?v=${t.pdf}">📄 Просмотреть PDF</a>`,t.theory&&`<a class="btn l" href="${esc(t.theory)}">📽️ Теория</a>`,
              t.cheat&&`<a class="btn p" href="${esc(t.cheat)}">📄 Шпаргалка</a>`,
              t.trainer&&`<a class="btn p" href="${esc(t.trainer)}">🔍 Тренажёр</a>`,
              t.practice?`<a class="btn h" href="${esc(t.practice)}" target="_blank" rel="noopener">💻 Практика</a>`:
-               (t.status==="now"&&!t.control?`<span class="btn wait">💻 Практика — ссылку пришлёт учитель</span>`:"")].filter(Boolean).join("");
-    const badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge soon">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':"";
+               (t.status==="now"&&!t.control&&!t.lesson?`<span class="btn wait">💻 Практика — ссылку пришлёт учитель</span>`:"")].filter(Boolean).join("");
+    const badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge soon">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':t.status==="reserve"?'<span class="badge done">для пропустивших</span>':"";
     const meta=t.oge?`<div class="meta"><span class="oge">ОГЭ · задание ${esc(t.oge)}</span></div>`:"";
     return `<div class="topic ${soon?"soon":t.status==="now"?"now":""}"><div class="n">${k}</div><div><h3>${esc(t.title)}${badge}</h3>${t.desc?`<p>${esc(t.desc)}</p>`:""}${meta}${b&&!soon?`<div class="btns">${b}</div>`:""}</div></div>`;
   }).join("")+"</div>").join("");
